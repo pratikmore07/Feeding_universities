@@ -8,21 +8,23 @@
    `frontend/dist`. The root build script installs the frontend workspace
    dependencies and delegates to Vite. Upload the **contents** of
    `frontend/dist` to the domain's document root (commonly `public_html`).
-   The build includes `public/.htaccess`, which redirects HTTP and `www`
-   traffic on the production domain to `https://feedinguniversities.com`,
-   preserves other HTTPS hostnames such as the Hostinger preview domain,
-   serves the React Router fallback, applies security/cache headers, and
-   enables gzip where supported.
+   The build includes `public/.htaccess`, which upgrades HTTP to HTTPS without
+   changing the requested hostname, serves the React Router fallback, applies
+   security/cache headers, and enables gzip where supported.
 3. If the canonical domain differs, update the redirect host in
    `frontend/public/.htaccess`, `VITE_SITE_URL` in the production build
    environment, and the absolute URLs in the sitemap and HTML structured data
    before rebuilding.
-4. Copy `frontend/.env.example` to `frontend/.env` for local production-build
-   testing. In the Hostinger build environment, configure `VITE_API_BASE_URL`
-   to the backend's HTTPS origin unless Hostinger is configured to proxy `/api`
-   to the frontend domain. Rebuild after changing frontend environment
-   variables; Vite embeds them in the static files. Do not deploy with the
-   example's empty API URL unless the same-origin `/api` proxy is working.
+4. The checked-in `frontend/.env.production` configures
+   `VITE_SITE_URL=https://feedinguniversities.com` and
+   `VITE_API_BASE_URL=https://feedinguniversities.com`. The latter requires
+   Hostinger to proxy `/api` to the Node.js backend; the frontend `.htaccess`
+   excludes `/api` from the React fallback but does not itself configure that
+   proxy. Configure the proxy in Hostinger using the backend application's
+   assigned upstream address, or set `VITE_API_BASE_URL` to the backend's
+   HTTPS origin if it uses a separate domain. Rebuild after changing frontend
+   environment variables; Vite embeds them in the static files. Do not deploy
+   until the configured API origin routes `/api` to the backend.
 5. Keep university PDF brochures in `frontend/public/Brochure/`. Add or
    update each university's available program choices in
    `frontend/src/data/universityBrochures.js`; the file names and letter case
@@ -33,10 +35,12 @@
 
 1. Deploy the `backend` directory as a Hostinger Node.js application and use
    `npm start` as the start command.
-2. Set `NODE_ENV=production`, `TRUST_PROXY_HOPS=1`, and `FRONTEND_URL` to the
-   exact HTTPS frontend origin. `TRUST_PROXY_HOPS` must match the number of
-   trusted Hostinger reverse proxies in front of the app; do not increase it
-   without confirming the proxy topology.
+2. Set `NODE_ENV=production` and `TRUST_PROXY_HOPS=1`. The API allows
+   `https://feedinguniversities.com` through CORS. Set `FRONTEND_URL` only for
+   additional trusted frontend origins; multiple origins can be
+   comma-separated. `TRUST_PROXY_HOPS` must match the number of trusted
+   Hostinger reverse proxies in front of the app; do not increase it without
+   confirming the proxy topology.
 3. Add the remaining application secrets from `backend/.env.example` through
    Hostinger's environment-variable settings. Do not upload `.env` files or
    expose backend secrets in frontend `VITE_*` variables. The local

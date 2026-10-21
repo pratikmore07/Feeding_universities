@@ -1,6 +1,30 @@
 import { useState } from "react";
 import { motion } from "motion/react";
+import { useNavigate } from "react-router-dom";
 import CounsellingButton from "./CounsellingButton";
+import { submitCounsellingLead } from "../services/counsellingLeadService";
+import {
+  getLeadTrackingData,
+  trackLeadSubmission,
+} from "../services/analytics";
+
+const inputClassName =
+  "w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10";
+
+function FormField({ id, label, error, children }) {
+  return (
+    <div>
+      <label
+        htmlFor={id}
+        className="mb-2 block text-sm font-bold text-slate-700"
+      >
+        {label}
+      </label>
+      {children}
+      {error && <p className="mt-1 text-xs text-rose-700">{error}</p>}
+    </div>
+  );
+}
 
 const verificationSteps = [
   {
@@ -35,19 +59,82 @@ const checklist = [
 ];
 
 const VerifyRecognition = () => {
-  const [university, setUniversity] = useState("");
-  const [program, setProgram] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    name: "",
+    mobileNumber: "",
+    email: "",
+    city: "",
+    state: "",
+    highestQualification: "",
+    preferredUniversity: "",
+    interestedProgram: "",
+  });
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setFormData((previous) => ({ ...previous, [name]: value }));
+    setFieldErrors((previous) => {
+      if (!previous[name]) return previous;
+      const next = { ...previous };
+      delete next[name];
+      return next;
+    });
+    setError("");
+  }
 
-    if (!university.trim() || !program.trim()) {
-      return;
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setLoading(true);
+    setError("");
+    setFieldErrors({});
+
+    const trackingData = getLeadTrackingData(
+      "Recognition Verification Counselling Form",
+    );
+    const leadData = {
+      ...formData,
+      ...trackingData,
+      leadCategory: "Counselling Lead",
+      sheetTab: "COUNSELLING LEADS",
+      message: `Please help me verify recognition for ${formData.preferredUniversity} - ${formData.interestedProgram}.`,
+      ctaAction: "Recognition Verification Request",
+      ctaLabel: "Request Counselling",
+    };
+
+    try {
+      const response = await submitCounsellingLead(leadData);
+
+      if (!response.success) {
+        setError("We couldn't submit your request. Please try again.");
+        return;
+      }
+
+      trackLeadSubmission({
+        formName: trackingData.formName,
+        eventId: response.eventId || trackingData.eventId,
+        leadId: response.leadId,
+      });
+      navigate("/thank-you", {
+        state: { formName: trackingData.formName },
+      });
+    } catch (requestError) {
+      console.error("Recognition counselling request error:", requestError);
+      const validationErrors = requestError.response?.data?.errors;
+      setError(
+        requestError.response?.data?.message ||
+          "We couldn't submit your request. Please check your connection and try again.",
+      );
+      if (validationErrors && typeof validationErrors === "object") {
+        setFieldErrors(validationErrors);
+      }
+    } finally {
+      setLoading(false);
     }
-
-    setSubmitted(true);
-  };
+  }
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#F8FAFF]">
@@ -203,8 +290,12 @@ const VerifyRecognition = () => {
                     </p>
 
                     <h2 className="mt-1 text-2xl font-extrabold text-[#1B2A64]">
-                      Check Your Program
+                      Request a Recognition Review
                     </h2>
+                    <p className="mt-2 text-sm leading-6 text-slate-600">
+                      Share your contact details and a counsellor can help you
+                      review the university and program.
+                    </p>
                   </div>
 
                   <motion.div
@@ -240,51 +331,174 @@ const VerifyRecognition = () => {
                   </motion.div>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  <div>
-                    <label
-                      htmlFor="university"
-                      className="mb-2 block text-sm font-bold text-slate-700"
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <FormField
+                      id="verification-name"
+                      label="Full name *"
+                      error={fieldErrors.name}
                     >
-                      University Name
-                    </label>
+                      <input
+                        id="verification-name"
+                        name="name"
+                        type="text"
+                        autoComplete="name"
+                        maxLength={200}
+                        required
+                        value={formData.name}
+                        onChange={handleChange}
+                        placeholder="Your name"
+                        className={inputClassName}
+                      />
+                    </FormField>
 
-                    <input
+                    <FormField
+                      id="verification-mobile"
+                      label="Mobile *"
+                      error={fieldErrors.mobileNumber}
+                    >
+                      <input
+                        id="verification-mobile"
+                        name="mobileNumber"
+                        type="tel"
+                        autoComplete="tel"
+                        maxLength={20}
+                        pattern="(?:[0-9]|\+|\s|\x2D|\x28|\x29){7,20}"
+                        required
+                        value={formData.mobileNumber}
+                        onChange={handleChange}
+                        placeholder="Your phone number"
+                        className={inputClassName}
+                      />
+                    </FormField>
+
+                    <FormField
+                      id="verification-email"
+                      label="Email *"
+                      error={fieldErrors.email}
+                    >
+                      <input
+                        id="verification-email"
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        maxLength={254}
+                        required
+                        value={formData.email}
+                        onChange={handleChange}
+                        placeholder="you@example.com"
+                        className={inputClassName}
+                      />
+                    </FormField>
+
+                    <FormField
+                      id="verification-city"
+                      label="City *"
+                      error={fieldErrors.city}
+                    >
+                      <input
+                        id="verification-city"
+                        name="city"
+                        type="text"
+                        autoComplete="address-level2"
+                        maxLength={100}
+                        required
+                        value={formData.city}
+                        onChange={handleChange}
+                        placeholder="Your city"
+                        className={inputClassName}
+                      />
+                    </FormField>
+
+                    <FormField
+                      id="verification-state"
+                      label="State *"
+                      error={fieldErrors.state}
+                    >
+                      <input
+                        id="verification-state"
+                        name="state"
+                        type="text"
+                        autoComplete="address-level1"
+                        maxLength={100}
+                        required
+                        value={formData.state}
+                        onChange={handleChange}
+                        placeholder="Your state"
+                        className={inputClassName}
+                      />
+                    </FormField>
+
+                    <FormField
+                      id="verification-qualification"
+                      label="Highest qualification *"
+                      error={fieldErrors.highestQualification}
+                    >
+                      <select
+                        id="verification-qualification"
+                        name="highestQualification"
+                        required
+                        value={formData.highestQualification}
+                        onChange={handleChange}
+                        className={inputClassName}
+                      >
+                        <option value="">Select qualification</option>
+                        {[
+                          "Class 10",
+                          "Class 12",
+                          "Diploma",
+                          "Bachelor's degree",
+                          "Master's degree",
+                          "Doctorate",
+                          "Other",
+                        ].map((item) => (
+                          <option key={item} value={item}>
+                            {item}
+                          </option>
+                        ))}
+                      </select>
+                    </FormField>
+
+                    <FormField
                       id="university"
-                      type="text"
-                      value={university}
-                      onChange={(e) => {
-                        setUniversity(e.target.value);
-                        setSubmitted(false);
-                      }}
-                      placeholder="Enter university name"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="program"
-                      className="mb-2 block text-sm font-bold text-slate-700"
+                      label="University Name *"
+                      error={fieldErrors.preferredUniversity}
                     >
-                      Program / Degree
-                    </label>
+                      <input
+                        id="university"
+                        name="preferredUniversity"
+                        type="text"
+                        maxLength={200}
+                        required
+                        value={formData.preferredUniversity}
+                        onChange={handleChange}
+                        placeholder="Enter university name"
+                        className={inputClassName}
+                      />
+                    </FormField>
 
-                    <input
+                    <FormField
                       id="program"
-                      type="text"
-                      value={program}
-                      onChange={(e) => {
-                        setProgram(e.target.value);
-                        setSubmitted(false);
-                      }}
-                      placeholder="Example: Online MBA"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
-                    />
+                      label="Program / Degree *"
+                      error={fieldErrors.interestedProgram}
+                    >
+                      <input
+                        id="program"
+                        name="interestedProgram"
+                        type="text"
+                        maxLength={200}
+                        required
+                        value={formData.interestedProgram}
+                        onChange={handleChange}
+                        placeholder="Example: Online MBA"
+                        className={inputClassName}
+                      />
+                    </FormField>
                   </div>
 
                   <motion.button
                     type="submit"
+                    disabled={loading}
                     whileHover={{
                       scale: 1.02,
                       y: -2,
@@ -292,47 +506,28 @@ const VerifyRecognition = () => {
                     whileTap={{
                       scale: 0.98,
                     }}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition-colors hover:bg-blue-700"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Verify Recognition
-                    <span>→</span>
+                    {loading ? "Sending request..." : "Request Counselling"}
+                    <span aria-hidden="true">→</span>
                   </motion.button>
+
+                  {error && (
+                    <p
+                      role="alert"
+                      className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800"
+                    >
+                      {error}
+                      {Object.entries(fieldErrors).length > 0 && (
+                        <span className="mt-2 block">
+                          {Object.entries(fieldErrors)
+                            .map(([field, message]) => `${field}: ${message}`)
+                            .join("; ")}
+                        </span>
+                      )}
+                    </p>
+                  )}
                 </form>
-
-                {submitted && (
-                  <motion.div
-                    initial={{
-                      opacity: 0,
-                      y: 12,
-                      scale: 0.97,
-                    }}
-                    animate={{
-                      opacity: 1,
-                      y: 0,
-                      scale: 1,
-                    }}
-                    className="mt-5 rounded-xl border border-yellow-200 bg-yellow-50 p-4"
-                  >
-                    <div className="flex gap-3">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-yellow-400 font-bold text-slate-900">
-                        !
-                      </div>
-
-                      <div>
-                        <p className="text-sm font-bold text-slate-900">
-                          Verification request received
-                        </p>
-
-                        <p className="mt-1 text-xs leading-5 text-slate-600">
-                          This form is ready to connect with your verification
-                          API. For official recognition information, always
-                          verify the university and program against the
-                          applicable regulatory source.
-                        </p>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
 
                 <div className="mt-5 flex items-center gap-2 rounded-xl bg-blue-50 px-4 py-3 text-xs leading-5 text-slate-600">
                   <span className="font-bold text-blue-600">i</span>

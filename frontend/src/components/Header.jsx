@@ -40,9 +40,11 @@ const Header = () => {
   const [mobileProgramsOpen, setMobileProgramsOpen] = useState(false);
   const [mobileResourcesOpen, setMobileResourcesOpen] = useState(false);
   const [mobileCompanyOpen, setMobileCompanyOpen] = useState(false);
+  const [mobileCompareOpen, setMobileCompareOpen] = useState(false);
   const [programsOpen, setProgramsOpen] = useState(false);
   const [resourcesOpen, setResourcesOpen] = useState(false);
   const [companyOpen, setCompanyOpen] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
   const [showHeader, setShowHeader] = useState(true);
   const [scrolled, setScrolled] = useState(false);
   const lastScrollY = useRef(0);
@@ -50,6 +52,13 @@ const Header = () => {
   useEffect(() => {
     const handleScroll = () => {
       const currentY = window.scrollY;
+
+      if (window.innerWidth < 1024) {
+        setShowHeader(true);
+        setScrolled(currentY > 10);
+        lastScrollY.current = currentY;
+        return;
+      }
 
       if (currentY < 80) {
         setShowHeader(true);
@@ -67,10 +76,12 @@ const Header = () => {
         setProgramsOpen(false);
         setResourcesOpen(false);
         setCompanyOpen(false);
+        setCompareOpen(false);
 
         setMobileProgramsOpen(false);
         setMobileResourcesOpen(false);
         setMobileCompanyOpen(false);
+        setMobileCompareOpen(false);
       } else if (currentY < lastScrollY.current - 4) {
         setShowHeader(true);
       }
@@ -91,6 +102,7 @@ const Header = () => {
     setProgramsOpen(false);
     setResourcesOpen(false);
     setCompanyOpen(false);
+    setCompareOpen(false);
   };
 
   const closeMobileMenu = () => {
@@ -98,6 +110,7 @@ const Header = () => {
     setMobileProgramsOpen(false);
     setMobileResourcesOpen(false);
     setMobileCompanyOpen(false);
+    setMobileCompareOpen(false);
   };
 
   return (
@@ -128,6 +141,45 @@ const Header = () => {
             >
               Need Help?
             </Link>
+          </div>
+
+          <div className="flex items-center gap-2 sm:hidden">
+            <a
+              href="https://wa.me/919140309999?text=Hello%20Feeding%20Universities%2C%20I%20want%20to%20know%20more%20about%20online%20degree%20programs."
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp"
+              className="rounded-full"
+            >
+              <img src={whatsapp} alt="" className="h-5 w-5 object-contain" />
+            </a>
+            <a
+              href="https://www.linkedin.com/company/feeding-universities/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+              className="rounded-full"
+            >
+              <img src={linkedin} alt="" className="h-5 w-5 object-contain" />
+            </a>
+            <a
+              href="https://www.instagram.com/feedinguniversities?stkn=Nnl4anFxeDloMGZk"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+              className="rounded-full"
+            >
+              <img src={instagram} alt="" className="h-5 w-5 object-contain" />
+            </a>
+            <a
+              href="https://www.facebook.com/share/1Dn7Vqsvwo/?mibextid=wwXIfr"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Facebook"
+              className="rounded-full"
+            >
+              <img src={facebook} alt="" className="h-5 w-5 object-contain" />
+            </a>
           </div>
 
           <div className="ml-auto flex items-center gap-3 sm:gap-4">
@@ -261,6 +313,7 @@ const Header = () => {
                 setProgramsOpen(true);
                 setResourcesOpen(false);
                 setCompanyOpen(false);
+                setCompareOpen(false);
               }}
             >
               <button
@@ -306,27 +359,52 @@ const Header = () => {
               </div>
             </div>
 
-            <NavLink
-              to="/compare"
-              className={({ isActive }) =>
-                `group relative py-1 text-sm font-semibold transition-colors duration-200 ${
-                  isActive
+            <div
+              className="relative"
+              onMouseEnter={() => {
+                setCompareOpen(true);
+                setProgramsOpen(false);
+                setResourcesOpen(false);
+                setCompanyOpen(false);
+              }}
+            >
+              <button
+                type="button"
+                aria-expanded={compareOpen}
+                onClick={() => setCompareOpen((open) => !open)}
+                className={`flex items-center gap-1 py-1 text-sm font-semibold transition-colors duration-200 ${
+                  compareOpen
                     ? "text-blue-700"
                     : "text-slate-700 hover:text-blue-700"
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  Compare
-                  <span
-                    className={`absolute -bottom-1 left-0 h-0.5 rounded-full bg-linear-to-r from-blue-600 to-cyan-400 transition-all duration-300 ${
-                      isActive ? "w-full" : "w-0 group-hover:w-full"
-                    }`}
-                  />
-                </>
-              )}
-            </NavLink>
+                }`}
+              >
+                Compare <span className="text-xs">▾</span>
+              </button>
+              <div
+                className={`absolute left-1/2 top-full z-50 w-56 -translate-x-1/2 pt-4 transition-all duration-250 ease-out ${
+                  compareOpen
+                    ? "pointer-events-auto translate-y-0 opacity-100"
+                    : "pointer-events-none -translate-y-2 opacity-0"
+                }`}
+              >
+                <div className="rounded-2xl border border-blue-100/60 bg-white/95 p-2 shadow-[0_20px_60px_rgba(30,64,175,0.15)] backdrop-blur-xl">
+                  <Link
+                    to="/compare?type=universities"
+                    onClick={() => setCompareOpen(false)}
+                    className="block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-blue-50 hover:text-blue-700"
+                  >
+                    Compare Universities
+                  </Link>
+                  <Link
+                    to="/compare?type=programs"
+                    onClick={() => setCompareOpen(false)}
+                    className="block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-blue-50 hover:text-blue-700"
+                  >
+                    Compare Programs
+                  </Link>
+                </div>
+              </div>
+            </div>
 
             <NavLink
               to="/fees-and-emi"
@@ -356,6 +434,7 @@ const Header = () => {
                 setCompanyOpen(true);
                 setResourcesOpen(false);
                 setProgramsOpen(false);
+                setCompareOpen(false);
               }}
             >
               <button
@@ -407,6 +486,7 @@ const Header = () => {
                 setResourcesOpen(true);
                 setProgramsOpen(false);
                 setCompanyOpen(false);
+                setCompareOpen(false);
               }}
             >
               <button
@@ -501,6 +581,7 @@ const Header = () => {
                   setMobileProgramsOpen(!mobileProgramsOpen);
                   setMobileResourcesOpen(false);
                   setMobileCompanyOpen(false);
+                    setMobileCompareOpen(false);
                 }}
                 className={`flex w-full items-center justify-between rounded-lg px-3 py-3.5 text-sm font-semibold transition-colors duration-200 ${
                   mobileProgramsOpen
@@ -540,22 +621,50 @@ const Header = () => {
               </div>
             </div>
 
-            <NavLink
-              to="/compare"
-              onClick={closeMobileMenu}
-              className={({ isActive }) =>
-                `px-3 py-3.5 text-sm font-semibold transition-colors duration-200 ${
-                  isActive
-                    ? "text-blue-700"
-                    : "text-slate-700 hover:text-blue-700"
-                }`
-              }
-            >
-              Compare
-            </NavLink>
+            <div>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileCompareOpen((open) => !open);
+                  setMobileProgramsOpen(false);
+                  setMobileResourcesOpen(false);
+                  setMobileCompanyOpen(false);
+                }}
+                aria-expanded={mobileCompareOpen}
+                className={`flex w-full items-center justify-between rounded-lg px-3 py-3.5 text-sm font-semibold transition-colors duration-200 ${
+                  mobileCompareOpen
+                    ? "bg-blue-50 text-blue-700"
+                    : "text-slate-700 hover:bg-blue-50 hover:text-blue-700"
+                }`}
+              >
+                Compare <span className="text-xs">▾</span>
+              </button>
+              <div
+                className={`overflow-hidden transition-all duration-300 ${
+                  mobileCompareOpen ? "max-h-40 opacity-100" : "max-h-0 opacity-0"
+                }`}
+              >
+                <div className="ml-3 mt-1 rounded-xl border border-blue-100/60 bg-blue-50/40 p-2">
+                  <Link
+                    to="/compare?type=universities"
+                    onClick={closeMobileMenu}
+                    className="block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-white hover:text-blue-700"
+                  >
+                    Compare Universities
+                  </Link>
+                  <Link
+                    to="/compare?type=programs"
+                    onClick={closeMobileMenu}
+                    className="block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-white hover:text-blue-700"
+                  >
+                    Compare Programs
+                  </Link>
+                </div>
+              </div>
+            </div>
 
             <NavLink
-              to="fees-and-emi"
+              to="/fees-and-emi"
               onClick={closeMobileMenu}
               className={({ isActive }) =>
                 `px-3 py-3.5 text-sm font-semibold transition-colors duration-200 ${
@@ -575,6 +684,7 @@ const Header = () => {
                   setMobileCompanyOpen(!mobileCompanyOpen);
                   setMobileProgramsOpen(false);
                   setMobileResourcesOpen(false);
+                  setMobileCompareOpen(false);
                 }}
                 className={`flex w-full items-center justify-between rounded-lg px-3 py-3.5 text-sm font-semibold transition-colors duration-200 ${
                   mobileCompanyOpen
@@ -621,6 +731,7 @@ const Header = () => {
                   setMobileResourcesOpen(!mobileResourcesOpen);
                   setMobileProgramsOpen(false);
                   setMobileCompanyOpen(false);
+                  setMobileCompareOpen(false);
                 }}
                 className={`flex w-full items-center justify-between rounded-lg px-3 py-3.5 text-sm font-semibold transition-colors duration-200 ${
                   mobileResourcesOpen

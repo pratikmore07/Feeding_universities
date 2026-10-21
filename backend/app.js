@@ -11,6 +11,13 @@ const { leadRateLimiter } = require("./src/middleware/rateLimiter");
 const errorHandler = require("./src/middleware/errorHandler");
 const app = express();
 
+const allowedFrontendOrigins = [
+  ...config.frontendUrl.split(",").map((url) => url.trim()),
+  "https://feedinguniversities.com",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+];
+
 if (config.security.trustProxyHops > 0) {
   app.set("trust proxy", config.security.trustProxyHops);
 }
@@ -26,7 +33,7 @@ app.use(
 
 app.use(
   cors({
-    origin: config.frontendUrl.split(",").map((url) => url.trim()),
+    origin: [...new Set(allowedFrontendOrigins)],
     methods: ["GET", "POST", "OPTIONS"],
     allowedHeaders: ["Content-Type"],
   })

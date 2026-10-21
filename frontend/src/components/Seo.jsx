@@ -14,6 +14,13 @@ const PAGE_METADATA = {
     description:
       "Find the right online degree program and UGC-DEB verified university. Compare courses, fees and admission options with free guidance.",
   },
+  "/in": {
+    title: "Online Universities & Degree Programs | Feeding Universities",
+    description:
+      "Find the right online degree program and UGC-DEB verified university. Compare courses, fees and admission options with free guidance.",
+    canonicalPath: "/",
+    noIndex: true,
+  },
   "/about": {
     title: "About Us | Feeding Universities",
     description:
@@ -163,14 +170,21 @@ function setCanonical(url) {
 }
 
 const Seo = () => {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const normalizedPath =
     pathname === "/" ? "/" : pathname.replace(/\/+$/, "");
   const metadata = PAGE_METADATA[normalizedPath];
   const isNotFound = !metadata;
-  const title = metadata?.title || `Page Not Found | ${SITE_NAME}`;
-  const description = metadata?.description || DEFAULT_DESCRIPTION;
-  const canonicalUrl = `${SITE_URL}${normalizedPath}`;
+  const isProgramComparison =
+    normalizedPath === "/compare" &&
+    new URLSearchParams(search).get("type") === "programs";
+  const title = isProgramComparison
+    ? "Compare Online Degree Programs | Feeding Universities"
+    : metadata?.title || `Page Not Found | ${SITE_NAME}`;
+  const description = isProgramComparison
+    ? "Compare online MBA, MCA, M.Com, MA, BBA, BCA, B.Com and BA programs side by side."
+    : metadata?.description || DEFAULT_DESCRIPTION;
+  const canonicalUrl = `${SITE_URL}${metadata?.canonicalPath || normalizedPath}`;
   const noIndex = isNotFound || metadata.noIndex;
 
   useEffect(() => {

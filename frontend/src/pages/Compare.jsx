@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 
 /*    CONFIGURATION */
 const MAX_COMPARE = 3;
+const MAX_PROGRAM_COMPARE = 3;
 const COUNSELLING_PATH = "/counselling";
 
 /* STYLES */
@@ -649,6 +650,246 @@ const UNIVERSITIES = UNIVERSITY_SEED.map(
   })
 );
 
+const PROGRAM_OPTIONS = [
+  {
+    id: "MBA",
+    name: "Online MBA",
+    category: "Management",
+    level: "Postgraduate",
+    duration: "Typically 2 years",
+    eligibility: "Bachelor's degree; criteria vary by university",
+    focus: "Management, leadership and business functions",
+    specializations: "Marketing, Finance, HR, Analytics, Operations",
+  },
+  {
+    id: "MCA",
+    name: "Online MCA",
+    category: "Technology",
+    level: "Postgraduate",
+    duration: "Typically 2 years",
+    eligibility: "Bachelor's degree; maths/bridge rules vary",
+    focus: "Computing, software development and IT",
+    specializations: "Data Science, AI, Cyber Security, Cloud",
+  },
+  {
+    id: "M.Com",
+    name: "Online M.Com",
+    category: "Commerce",
+    level: "Postgraduate",
+    duration: "Typically 2 years",
+    eligibility: "Bachelor's degree; criteria vary by university",
+    focus: "Advanced commerce, accounting and finance",
+    specializations: "Finance, Accounting, Taxation, Business",
+  },
+  {
+    id: "MA",
+    name: "Online MA",
+    category: "Arts & Humanities",
+    level: "Postgraduate",
+    duration: "Typically 2 years",
+    eligibility: "Bachelor's degree; subject rules vary",
+    focus: "Advanced study in humanities and social sciences",
+    specializations: "English, Psychology, Political Science, History",
+  },
+  {
+    id: "BBA",
+    name: "Online BBA",
+    category: "Management",
+    level: "Undergraduate",
+    duration: "Typically 3 years",
+    eligibility: "Class 12 or equivalent; criteria vary",
+    focus: "Business fundamentals and management",
+    specializations: "Marketing, Finance, HR, Entrepreneurship",
+  },
+  {
+    id: "BCA",
+    name: "Online BCA",
+    category: "Technology",
+    level: "Undergraduate",
+    duration: "Typically 3 years",
+    eligibility: "Class 12 or equivalent; maths rules vary",
+    focus: "Computer applications, programming and IT",
+    specializations: "Software, Data Analytics, Cloud, Cyber Security",
+  },
+  {
+    id: "B.Com",
+    name: "Online B.Com",
+    category: "Commerce",
+    level: "Undergraduate",
+    duration: "Typically 3 years",
+    eligibility: "Class 12 or equivalent; criteria vary",
+    focus: "Commerce, accounting and business",
+    specializations: "Accounting, Finance, Taxation, Banking",
+  },
+  {
+    id: "BA",
+    name: "Online BA",
+    category: "Arts & Humanities",
+    level: "Undergraduate",
+    duration: "Typically 3 years",
+    eligibility: "Class 12 or equivalent; criteria vary",
+    focus: "Humanities, communication and social sciences",
+    specializations: "English, Political Science, History, Sociology",
+  },
+];
+
+function ProgramComparePage() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const params = new URLSearchParams(location.search);
+  const selectedPrograms = (params.get("programs") || "")
+    .split(",")
+    .map((id) => PROGRAM_OPTIONS.find((program) => program.id === id))
+    .filter(Boolean)
+    .slice(0, MAX_PROGRAM_COMPARE);
+
+  function toggleProgram(programId) {
+    const nextIds = selectedPrograms.map((program) => program.id);
+    const selected = nextIds.includes(programId);
+    const updatedIds = selected
+      ? nextIds.filter((id) => id !== programId)
+      : [...nextIds, programId].slice(0, MAX_PROGRAM_COMPARE);
+    const nextParams = new URLSearchParams({ type: "programs" });
+    if (updatedIds.length) nextParams.set("programs", updatedIds.join(","));
+    navigate(`/compare?${nextParams.toString()}`, { replace: true });
+  }
+
+  const comparisonRows = [
+    ["Study level", "level"],
+    ["Typical duration", "duration"],
+    ["Typical eligibility", "eligibility"],
+    ["Study focus", "focus"],
+    ["Example specializations", "specializations"],
+  ];
+
+  return (
+    <main className="compare-root min-h-screen bg-white text-[#0F1B3D]">
+      <style>{STYLES}</style>
+      <section className="border-b border-[#D9E3F7] bg-[#EAF1FF]">
+        <div className={`${wrapCls} py-12 md:py-16`}>
+          <span className="inline-flex rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-[#0B2A6F] shadow-sm">
+            Program comparison
+          </span>
+          <h1 className="compare-display mt-4 max-w-3xl text-4xl font-extrabold text-[#0B2A6F] md:text-5xl">
+            Compare online courses side by side
+          </h1>
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#5B6784]">
+            Choose up to three programs to compare their level, typical
+            duration, eligibility and study focus. Details vary by university
+            and intake, so confirm requirements before applying.
+          </p>
+        </div>
+      </section>
+
+      <section className={`${wrapCls} py-10 md:py-14`}>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 className="compare-display text-2xl font-bold text-[#0B2A6F]">
+              Select programs
+            </h2>
+            <p className="mt-1 text-sm text-[#5B6784]">
+              {selectedPrograms.length}/{MAX_PROGRAM_COMPARE} selected
+            </p>
+          </div>
+          {selectedPrograms.length > 0 && (
+            <button
+              type="button"
+              onClick={() => navigate("/compare?type=programs", { replace: true })}
+              className={secondaryButtonCls}
+            >
+              Clear selection
+            </button>
+          )}
+        </div>
+
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {PROGRAM_OPTIONS.map((program) => {
+            const isSelected = selectedPrograms.some(
+              (item) => item.id === program.id,
+            );
+            const isFull = selectedPrograms.length >= MAX_PROGRAM_COMPARE;
+            return (
+              <button
+                key={program.id}
+                type="button"
+                aria-pressed={isSelected}
+                disabled={!isSelected && isFull}
+                onClick={() => toggleProgram(program.id)}
+                className={`rounded-2xl border p-4 text-left transition ${
+                  isSelected
+                    ? "border-[#1F4FD8] bg-[#EAF1FF] shadow-sm"
+                    : "border-[#D9E3F7] bg-white hover:border-[#1F4FD8]/50"
+                } disabled:cursor-not-allowed disabled:opacity-50`}
+              >
+                <span className="flex items-center justify-between gap-3">
+                  <span className="font-bold text-[#0B2A6F]">{program.name}</span>
+                  <span
+                    className={`flex h-5 w-5 items-center justify-center rounded-md border text-xs ${
+                      isSelected
+                        ? "border-[#1F4FD8] bg-[#1F4FD8] text-white"
+                        : "border-slate-300 text-transparent"
+                    }`}
+                  >
+                    ✓
+                  </span>
+                </span>
+                <span className="mt-2 block text-sm text-[#5B6784]">
+                  {program.category} · {program.level}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {selectedPrograms.length > 0 && (
+          <div className="mt-10 overflow-x-auto rounded-3xl border border-[#D9E3F7] bg-white shadow-sm">
+            <table className="w-full min-w-[680px] border-collapse text-left">
+              <thead>
+                <tr className="bg-[#0B2A6F] text-white">
+                  <th className="w-48 p-4 text-sm font-semibold">
+                    Compare criteria
+                  </th>
+                  {selectedPrograms.map((program) => (
+                    <th key={program.id} className="p-4 text-sm font-semibold">
+                      {program.name}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {comparisonRows.map(([label, key]) => (
+                  <tr key={key} className="border-t border-[#D9E3F7]">
+                    <th className="bg-[#F8FAFF] p-4 text-sm font-semibold text-[#0B2A6F]">
+                      {label}
+                    </th>
+                    {selectedPrograms.map((program) => (
+                      <td
+                        key={`${program.id}-${key}`}
+                        className="p-4 text-sm leading-relaxed text-slate-700"
+                      >
+                        {program[key]}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link to="/universities" className={yellowButtonCls}>
+            Browse universities
+          </Link>
+          <Link to="/compare?type=universities" className={secondaryButtonCls}>
+            Compare universities instead
+          </Link>
+        </div>
+      </section>
+    </main>
+  );
+}
+
 /* =========================================================
    HELPERS
 ========================================================= */
@@ -990,6 +1231,8 @@ function ComparisonTable({ universities, onRemove }) {
 export default function ComparePage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const isProgramMode =
+    new URLSearchParams(location.search).get("type") === "programs";
 
   const incomingUniversityId =
     location.state?.universityId ||
@@ -1085,6 +1328,10 @@ export default function ComparePage() {
     ];
 
     updateUrl(popularIds);
+  }
+
+  if (isProgramMode) {
+    return <ProgramComparePage />;
   }
 
   return (

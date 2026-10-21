@@ -16,13 +16,12 @@ import {
   CheckCircle2,
   ChevronDown,
   Sparkles,
-  Sun,
-  PlayCircle,
-  CalendarClock,
-  Home,
   MapPin,
   Building2,
   Zap,
+  Download,
+  Printer,
+  Share2,
 } from "lucide-react";
 import CounsellingButton from "../components/CounsellingButton";
 import amityPhoto from "../assets/University Photo/optimized/1. Amity University.800.jpg";
@@ -31,6 +30,9 @@ import chandigarhPhoto from "../assets/University Photo/optimized/6. Chandigarh 
 import lpuPhoto from "../assets/University Photo/optimized/2. LPU Online.800.jpg";
 import jainPhoto from "../assets/University Photo/optimized/7. JAIN University.800.jpg";
 import nmimsPhoto from "../assets/University Photo/optimized/5. NMIMS University.800.jpg";
+import CompassHero from "../components/CompassHero";
+import StudyAnytime from "../components/StudyAnytime";
+import RecruitersSection from "../components/RecruitersSection";
 
 /* ============================= DATA ============================= */
 const ROUTES = {
@@ -105,7 +107,7 @@ const categories = [
 const paths = [
   {
     title: "Working Professional",
-    copy: "Compare flexible MBA/MCA programs that fit around your job and appraisal cycle.",
+    copy: "Compare flexible MBA/MCA programs and Online BCA options that fit around your job and schedule.",
     icon: Briefcase,
   },
   {
@@ -192,29 +194,6 @@ const degreeTypes = [
   ["B.Com", "Commerce & Finance", "13 programs"],
 ];
 
-const flexibility = [
-  {
-    icon: Sun,
-    title: "Live at your hour",
-    copy: "Morning or late-night batches available. Choose the time when you learn best.",
-  },
-  {
-    icon: PlayCircle,
-    title: "Recorded lectures",
-    copy: "Watch again, pause, rewind, or learn at your own pace.",
-  },
-  {
-    icon: CalendarClock,
-    title: "Weekend exam windows",
-    copy: "Take your exams during windows that fit around your week.",
-  },
-  {
-    icon: Home,
-    title: "Zero commute",
-    copy: "Couch, café or commute. Your classroom goes where you go.",
-  },
-];
-
 const outcomeStats = [
   ["87%", "got a hike within a year of graduating"],
   ["9 in 10", "said their degree opened new doors"],
@@ -240,11 +219,11 @@ const testimonials = [
 const parentFaqs = [
   {
     q: "What if employers don't take it seriously?",
-    a: "UGC-DEB approved degrees carry the same legal standing, and the certificate doesn't say 'online'. Eligibility for government jobs depends on each recruiter's notification, so check it for your target exam.",
+    a: "They legally can't distinguish. UGC-DEB approved degrees carry identical legal standing. The certificate doesn't say 'online.' Government jobs, UPSC, state PSCs — all eligible. Same syllabus as campus — delivered with more flexibility, not less rigor.Online students often bring real work experience — an edge campus students don't have.",
   },
   {
     q: "Is this just watching recorded videos?",
-    a: "Not at all. Expect live lectures with real faculty, proctored exams, structured assignments and discussion forums, on the same syllabus as campus.",
+    a: "Not remotely. Live lectures with real professors, proctored exams, structured assignments, discussion forums.",
   },
   {
     q: "How do we know a university is genuine?",
@@ -253,6 +232,10 @@ const parentFaqs = [
   {
     q: "Will they miss out on the 'college experience'?",
     a: "They gain a different one. Online students tend to build stronger discipline, time management and professional habits.",
+  },
+  {
+    q: "What about placements? Who'll hire them?",
+    a: "The same companies. Top universities run dedicated placement cells with mock interviews.",
   },
 ];
 
@@ -332,6 +315,11 @@ const PICKS = {
     ["online-mba", "Broad management upgrade with specializations.", GRAD],
     ["data-science", "Add analytics skills to your current role.", GRAD],
     ["finance-accounting", "Practical finance and tool skills.", ALL],
+    [
+      "online-bca",
+      "Build a technology foundation through a flexible Online BCA.",
+      ["12th"],
+    ],
     ["dba", "Doctoral route for senior leaders.", ["postgrad"]],
     ["online-bba", "Get a degree first if you lack one.", ["12th"]],
     ["online-bcom", "Commerce degree alongside your job.", ["12th"]],
@@ -502,6 +490,37 @@ function Pill({ active, onClick, children }) {
   );
 }
 
+function UniversityCardImage({ university }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-[#EAF1FF] to-[#D5E2FF]">
+        <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-xl font-extrabold text-[#2C5CF6] shadow-md">
+          {university.name
+            .split(/\s+/)
+            .filter(
+              (word) => !["University", "Online", "of", "the"].includes(word),
+            )
+            .slice(0, 2)
+            .map((word) => word[0])
+            .join("")
+            .toUpperCase()}
+        </span>
+      </div>
+    );
+  }
+  return (
+    <img
+      src={university.image}
+      alt={`${university.name} campus`}
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(true)}
+      className="h-full w-full object-cover"
+    />
+  );
+}
+
 /* ---------- Programs that fit: hooks live INSIDE this component (fixes the invalid hook call) ---------- */
 function ProgramsFit() {
   const [goal, setGoal] = useState("working-professionals");
@@ -589,6 +608,54 @@ function ProgramsFit() {
 export default function DegreeCounsellingHome() {
   const [audience, setAudience] = useState("Student");
   const [concern, setConcern] = useState("Choosing a program");
+  const [shareMessage, setShareMessage] = useState("");
+  const [guideSaved, setGuideSaved] = useState(false);
+
+  function saveParentGuide() {
+    const guide = [
+      "A parent's guide to choosing an online degree",
+      "",
+      ...parentFaqs.flatMap(({ q, a }) => [`${q}\n${a}`, ""]),
+    ].join("\n");
+    const guideUrl = URL.createObjectURL(
+      new Blob([guide], { type: "text/plain;charset=utf-8" }),
+    );
+    const downloadLink = document.createElement("a");
+    downloadLink.href = guideUrl;
+    downloadLink.download = "online-degree-parent-guide.txt";
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    downloadLink.remove();
+    URL.revokeObjectURL(guideUrl);
+    setGuideSaved(true);
+  }
+
+  async function shareParentGuide() {
+    const shareData = {
+      title: "A parent's guide to choosing an online degree",
+      text: "Questions and practical checks to discuss as a family before choosing an online degree.",
+      url: window.location.href,
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+        setShareMessage("Guide shared.");
+        return;
+      }
+      if (!navigator.clipboard?.writeText) {
+        setShareMessage("Sharing isn't available in this browser.");
+        return;
+      }
+      await navigator.clipboard.writeText(
+        `${shareData.title}\n${shareData.text}\n${shareData.url}`,
+      );
+      setShareMessage("Guide link copied. You can share it with family.");
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      console.error("Unable to share parent guide:", error);
+      setShareMessage("Unable to share right now. Please try again.");
+    }
+  }
 
   return (
     <div className="overflow-x-hidden bg-white font-body text-[#0B1220]">
@@ -747,7 +814,36 @@ export default function DegreeCounsellingHome() {
           <div className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-linear-to-l from-[#0B1220] to-transparent" />
         </div>
       </section>
-      
+      {/* Scholarship offer immediately follows the homepage hero. */}
+      <section className="bg-[#0B1220] px-4 py-8 sm:px-6 lg:px-10">
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-6 rounded-3xl border border-white/10 bg-linear-to-r from-[#1B2A64] via-[#2C5CF6] to-[#1B2A64] p-6 text-center shadow-2xl sm:flex-row sm:justify-between sm:p-8 sm:text-left">
+          <div className="flex items-center gap-4">
+            <div className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/15 sm:flex">
+              <Compass className="h-9 w-9 text-[#F7C948]" />
+            </div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#F7C948]">
+                Scholarship offer · limited intake
+              </p>
+              <h2 className="mt-1 text-2xl font-extrabold text-white sm:text-3xl">
+                Get up to 50% scholarship on online degrees
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/75">
+                Scholarships depend on university, program and intake. Apply for
+                a free eligibility check; the counselling form includes all
+                available degree options.
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/counselling#counselling-form"
+            className={`${btnY} shrink-0`}
+          >
+            Apply now <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+
       {/* ===================== PROGRAMS THAT FIT (fixed) ===================== */}
       <ProgramsFit />
 
@@ -923,6 +1019,12 @@ export default function DegreeCounsellingHome() {
         </div>
       </Section>
 
+      {/* ===================== Top companies students may explore ===================== */}
+    
+      <RecruitersSection />
+
+      <CompassHero />
+
       {/* ========================== CHOOSE YOUR PATH ========================== */}
       <Section tone="blue">
         <Head
@@ -948,15 +1050,12 @@ export default function DegreeCounsellingHome() {
                     {copy}
                   </p>
                 </div>
-                <span className="mt-5 inline-flex items-center gap-1 text-[13px] font-semibold text-[#F7C948]">
-                  Explore{" "}
-                  <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
-                </span>
               </div>
             </Reveal>
           ))}
         </div>
       </Section>
+
       {/* ========================= RECOGNITION ========================= */}
       <Section>
         <Head
@@ -1013,11 +1112,13 @@ export default function DegreeCounsellingHome() {
           ))}
         </div>
         <div className="mt-6 text-center">
-          <button className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#2C5CF6]">
+          <button onClick={() => { window.location.href = "/ugc-deb-verification-guide";}}
+          className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#2C5CF6]">
             How do I verify a university? <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
       </Section>
+
       {/* ========================= UNIVERSITIES ========================= */}
       <Section id="universities" tone="tint">
         <Head
@@ -1030,13 +1131,7 @@ export default function DegreeCounsellingHome() {
             <Reveal key={u.name} delay={(i % 3) * 0.08}>
               <div className={`${glass} ${lift} overflow-hidden bg-white!`}>
                 <div className="relative h-32 overflow-hidden bg-[#EAF1FF]">
-                  <img
-                    src={u.image}
-                    alt={`${u.name} campus`}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover"
-                  />
+                  <UniversityCardImage university={u} />
                 </div>
                 <div className="p-5">
                   <div className="flex items-center justify-between">
@@ -1074,17 +1169,10 @@ export default function DegreeCounsellingHome() {
             </Reveal>
           ))}
         </div>
-        <div className="mt-8 text-center">
-          <Link
-            to="/universities"
-            className="inline-flex items-center gap-2 rounded-lg border border-[#2C5CF6] px-5 py-3 text-[13px] font-semibold text-[#2C5CF6] transition hover:bg-[#2C5CF6] hover:text-white"
-          >
-            View all universities <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
       </Section>
+
       {/* ========================= SHORTLIST CTA ========================= */}
-      <section className="bg-white px-6 py-16 lg:px-10">
+      <section className="bg-white px-6 pb-20 lg:px-10">
         <Reveal className="relative mx-auto max-w-5xl overflow-hidden rounded-4xl bg-linear-to-br from-[#2C5CF6] to-[#1B2A64] px-8 py-16 text-center shadow-[0_40px_90px_-30px_rgba(44,92,246,0.8)] sm:px-14">
           <div className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-[#F7C948]/40 blur-3xl" />
           <h2 className="relative font-display text-3xl font-semibold text-white sm:text-5xl">
@@ -1099,6 +1187,7 @@ export default function DegreeCounsellingHome() {
           </a>
         </Reveal>
       </section>
+
       {/* ========================= COST COMPARISON ========================= */}
       <Section>
         <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
@@ -1158,6 +1247,7 @@ export default function DegreeCounsellingHome() {
           </Reveal>
         </div>
       </Section>
+
       {/* ========================= DEGREE TYPES ========================= */}
       <Section tone="blue">
         <Head
@@ -1184,31 +1274,10 @@ export default function DegreeCounsellingHome() {
           ))}
         </div>
       </Section>
-      {/* ========================= FLEXIBILITY ========================= */}
-      <Section tone="tint">
-        <Head
-          eyebrow="FLEXIBILITY"
-          title="Study when your brain is ready"
-          sub="Degrees built around your life, not a fixed timetable."
-        />
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {flexibility.map(({ icon: Icon, title, copy }, i) => (
-            <Reveal key={title} delay={i * 0.07}>
-              <div className={`${glass} ${lift} h-full p-6`}>
-                <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-linear-to-br from-[#2C5CF6] to-[#7C9BFF] shadow-[0_10px_24px_-8px_rgba(44,92,246,0.9)]">
-                  <Icon className="h-5 w-5 text-white" />
-                </div>
-                <p className="mt-4 font-display text-[15px] font-semibold">
-                  {title}
-                </p>
-                <p className="mt-2 text-[13px] leading-relaxed text-[#6B7594]">
-                  {copy}
-                </p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </Section>
+
+      {/* ========================= Study when your brain is ready ========================= */}
+      <StudyAnytime />
+
       {/* ========================= OUTCOMES + TESTIMONIALS ========================= */}
       <Section>
         <Head
@@ -1260,22 +1329,80 @@ export default function DegreeCounsellingHome() {
           </Link>
         </div>
       </Section>
+
       {/* ========================= PARENTS FAQ ========================= */}
       <Section tone="tint">
         <div className="mx-auto max-w-3xl">
           <Head
             eyebrow="FOR PARENTS"
-            title="Here's what we'd tell our own family"
-            sub={`"Is this real? Are we making a mistake?" Honest answers to the questions parents actually ask.`}
+            title="We know what you may be thinking"
+            sub={`"Is this real? Are we making a mistake?" Get clear answers, then save, print or share this family guide while you decide together.`}
           />
-          <Accordion items={parentFaqs} />
+          <div className="parent-print-guide rounded-3xl border border-[#E1E9FF] bg-white p-5 shadow-sm sm:p-7">
+            <Accordion items={parentFaqs} />
+            <div className="parent-guide-print-content hidden">
+              <h2 className="mb-6 text-2xl font-bold text-[#0B2A6F]">
+                A parent's guide to choosing an online degree
+              </h2>
+              {parentFaqs.map(({ q, a }) => (
+                <section key={q} className="mb-5">
+                  <h3 className="font-bold text-[#0B2A6F]">{q}</h3>
+                  <p className="mt-2 leading-relaxed text-slate-700">{a}</p>
+                </section>
+              ))}
+            </div>
+            <div className="parent-print-guide-controls mt-5 flex flex-wrap justify-center gap-2">
+              <button type="button" onClick={saveParentGuide} className={btnG}>
+                <Download className="h-4 w-4" />
+                {guideSaved ? "Guide saved" : "Save guide"}
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className={btnG}
+              >
+                <Printer className="h-4 w-4" /> Print guide
+              </button>
+              <button type="button" onClick={shareParentGuide} className={btnG}>
+                <Share2 className="h-4 w-4" /> Share with family
+              </button>
+            </div>
+            {shareMessage && (
+              <p
+                className="mt-3 text-center text-sm text-[#4A5578]"
+                role="status"
+              >
+                {shareMessage}
+              </p>
+            )}
+          </div>
           <div className="mt-8 text-center">
             <Link to="/counselling" className={btnG}>
               <PhoneCall className="h-4 w-4" /> Speak With A Parent Counsellor
             </Link>
           </div>
         </div>
+        <style>{`
+          @media print {
+            body * { visibility: hidden !important; }
+            .parent-print-guide, .parent-print-guide * { visibility: visible !important; }
+            .parent-print-guide {
+              position: absolute !important;
+              inset: 0 auto auto 0 !important;
+              width: 100% !important;
+              border: 0 !important;
+              box-shadow: none !important;
+            }
+            .parent-print-guide > :not(.parent-guide-print-content) {
+              display: none !important;
+            }
+            .parent-guide-print-content {
+              display: block !important;
+            }
+          }
+        `}</style>
       </Section>
+
       {/* ========================= ADMISSION PROCESS ========================= */}
       <Section tone="blue">
         <Head
@@ -1306,6 +1433,7 @@ export default function DegreeCounsellingHome() {
           ))}
         </div>
       </Section>
+
       {/* ========================= FREE COUNSELLING ========================= */}
       <Section id="counselling">
         <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
@@ -1361,6 +1489,7 @@ export default function DegreeCounsellingHome() {
           </Reveal>
         </div>
       </Section>
+
       {/* ========================= FAQ ========================= */}
       <Section tone="tint">
         <div className="mx-auto max-w-3xl">
@@ -1368,6 +1497,7 @@ export default function DegreeCounsellingHome() {
           <Accordion items={faqs} />
         </div>
       </Section>
+
       {/* ========================= CTA BANNER ========================= */}
       <section className="bg-white px-6 pb-24 pt-8 lg:px-10">
         <Reveal className="relative mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 overflow-hidden rounded-4xl bg-linear-to-r from-[#2C5CF6] to-[#1B2A64] px-8 py-14 text-center shadow-[0_40px_90px_-30px_rgba(44,92,246,0.8)] sm:flex-row sm:text-left">

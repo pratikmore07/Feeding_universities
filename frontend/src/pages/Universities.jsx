@@ -1,10 +1,14 @@
 import { useMemo, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import BrochureForm from "../components/forms/BrochureForm";
 import { getUniversityBrochures } from "../data/universityBrochures";
 
 const universityPhotoAssets = import.meta.glob(
-  "../assets/University Photo/optimized/*.800.jpg",
+  "../assets/University Photo/optimized/*",
+  { eager: true, import: "default", query: "?url" },
+);
+const universityLogoAssets = import.meta.glob(
+  "../assets/University Logo/*",
   { eager: true, import: "default", query: "?url" },
 );
 const UNIVERSITY_PHOTO_FILES = {
@@ -37,7 +41,75 @@ const UNIVERSITY_PHOTO_FILES = {
     "19 Vignan's Foundation for Science, Technology and Research.jpeg",
   "mizoram-university": "22 Mizoram University.jpeg",
   "guru-ghasidas-university": "24 Guru Ghasidas Vishwavidyalaya (GGU).jpg",
+  "manav-rachna-online": "Manav Rachna University.jpg",
+  "mangalayatan-university-online": "16. Mangalayatan University .jpg",
+  "aligarh-muslim-university-online": "20. Aligarh University.jpg",
+  "guru-nanak-dev-university-online": "24. Guru Nanak Dev University.jpeg",
+  "dr-mgr-educational-and-research-institute-online":
+    "22. Dr. M.G.R. Educational and Research Institute Online.jpeg",
 };
+const UNIVERSITY_LOGO_FILES = {
+  "amity-university-online": "1. Amity_University_logo.png",
+  "manipal-university-online": "2. Manipal University Online.png",
+  "chandigarh-university-online": "3. Chandigarh University Online.jpeg",
+  "lovely-professional-university-online":
+    "4. Lovely Professional University.png",
+  "jain-university-online": "5. Jain University Online.jpg",
+  "nmims-online": "6. NMIMS Online.png",
+  "dy-patil-university-online": "7. DY Patil University Online.png",
+  "sharda-university-online": "8.  Sharda University .jpeg",
+  "uttaranchal-university-online": "9. Uttaranchal University Online.jpeg",
+  "upes-online": "10. UPES Online.png",
+  "kurukshetra-university-online": "11. Kurukshetra University Online .jpeg",
+  "vivekananda-global-university-online":
+    "12. Vivekananda Global University.jpeg",
+  "manav-rachna-online": "13 Manav Rachna Online.png",
+  "sikkim-manipal-university-online":
+    "14. Sikkim Manipal University Online.jpg",
+  "parul-university-online": "15. Parul University Online.jpg",
+  "mangalayatan-university-online": "16. Mangalayatan University Online .jpg",
+  "gla-university-online": "17. GLA University Online.png",
+  "galgotias-university-online": "18. Galgotias University Online.jpg",
+  "andhra-university-online": "19. Andhra University Online.jpeg",
+  "aligarh-muslim-university-online":
+    "20.  Aligarh Muslim University Online.png",
+  "jamia-hamdard-online": "21. Jamia Hamdard Online.png",
+  "guru-nanak-dev-university-online": "22. Guru Nanak Dev University Online.png",
+  "bharathidasan-university-online":
+    "23. Bharathidasan University Online.jpeg",
+  "dr-mgr-educational-and-research-institute-online":
+    "24. Dr. M.G.R. Educational and Research Institute Online.jpeg",
+  "vit-university": "25. Vellore Institute of Technology (VIT).jpeg",
+  "srm-university": "26. SRM University.jpeg",
+  "amrita-vishwa-vidyapeetham": "27. Amrita Vishwa Vidyapeetham .png",
+  ignou: "28. IGNOU.jpeg",
+  "bharati-vidyapeeth": "29. Bharati Vidyapeeth.jpeg",
+  "vignans-foundation":
+    "30. Vignan_s Foundation for Science, Technology and Research.png",
+  "mizoram-university": "31. Mizoram University.png",
+  "guru-ghasidas-university": "32. Guru Ghasidas Vishwavidyalaya (GGU).png",
+};
+const PROGRAM_FILTER_OPTIONS = [
+  "MBA",
+  "MCA",
+  "M.Com",
+  "MA",
+  "M.Sc. Mathematics",
+  "M.Sc. Applied Mathematics",
+  "MSW",
+  "BBA",
+  "BCA",
+  "B.Com",
+  "B.Com (Hons.)",
+  "BA",
+  "MA English",
+  "MA Political Science",
+  "MA Mass Communication",
+  "MA History",
+  "MA Journalism & Mass Communication",
+  "MA Education",
+  "MA Public Administration",
+];
 
 function getUniversityPhoto(id) {
   const filename = UNIVERSITY_PHOTO_FILES[id];
@@ -45,15 +117,32 @@ function getUniversityPhoto(id) {
     return undefined;
   }
 
+  const exactPath = `../assets/University Photo/optimized/${filename}`;
+  if (universityPhotoAssets[exactPath]) {
+    return universityPhotoAssets[exactPath];
+  }
   const baseName = filename.replace(/\.(jpe?g)$/i, "");
   return universityPhotoAssets[
     `../assets/University Photo/optimized/${baseName}.800.jpg`
   ];
 }
 
+function getUniversityLogo(id) {
+  const filename = UNIVERSITY_LOGO_FILES[id];
+  return filename
+    ? universityLogoAssets[`../assets/University Logo/${filename}`]
+    : undefined;
+}
+
 function getUniversityPhotoSrcSet(id) {
   const image = getUniversityPhoto(id);
-  return image ? `${image} 800w` : undefined;
+  const filename = UNIVERSITY_PHOTO_FILES[id];
+  const optimizedFilename = filename
+    ? `../assets/University Photo/optimized/${filename.replace(/\.(jpe?g)$/i, "")}.800.jpg`
+    : undefined;
+  return image && optimizedFilename && universityPhotoAssets[optimizedFilename]
+    ? `${image} 800w`
+    : undefined;
 }
 
 const COUNSELLING_PATH = "/counselling";
@@ -252,7 +341,7 @@ const UNIVERSITIES = [
     city: "Dehradun, Uttarakhand",
     state: "Uttarakhand",
     type: "Private University",
-    programs: ["MBA", "MCA"],
+    programs: ["MBA", "BBA", "MCA", "BCA", "B.Com (Hons.)"],
     emi: "May be available",
     naac: "A",
     feeBand: "above2",
@@ -263,7 +352,19 @@ const UNIVERSITIES = [
     city: "Kurukshetra, Haryana",
     state: "Haryana",
     type: "State University",
-    programs: ["MBA", "MCA"],
+    programs: [
+      "BA",
+      "BBA",
+      "B.Com",
+      "MBA",
+      "MCA",
+      "M.Com",
+      "M.Sc. Mathematics",
+      "MA English",
+      "MA Political Science",
+      "MA Mass Communication",
+      "MA History",
+    ],
     emi: "Check options",
     naac: "A+",
     feeBand: "under1",
@@ -285,7 +386,7 @@ const UNIVERSITIES = [
     city: "Faridabad, Haryana",
     state: "Haryana",
     type: "Deemed-to-be University",
-    programs: ["MBA", "MCA"],
+    programs: ["MBA", "BBA", "BCA", "MCA", "M.Com", "MA English"],
     emi: "May be available",
     naac: "A+",
     feeBand: "1to2",
@@ -307,7 +408,17 @@ const UNIVERSITIES = [
     city: "Vadodara, Gujarat",
     state: "Gujarat",
     type: "Private University",
-    programs: ["MBA", "MCA"],
+    programs: [
+      "BA",
+      "BBA",
+      "BCA",
+      "MBA",
+      "MCA",
+      "M.Com",
+      "M.Sc. Applied Mathematics",
+      "MSW",
+      "MA",
+    ],
     emi: "Check options",
     naac: "A+",
     feeBand: "1to2",
@@ -318,7 +429,21 @@ const UNIVERSITIES = [
     city: "Aligarh, Uttar Pradesh",
     state: "Uttar Pradesh",
     type: "Private University",
-    programs: ["MBA", "MCA"],
+    programs: [
+      "BA",
+      "BBA",
+      "BCA",
+      "MBA",
+      "MBA Plus",
+      "MCA",
+      "M.Com",
+      "M.Sc. Mathematics",
+      "MA English",
+      "MA Political Science",
+      "MA Journalism & Mass Communication",
+      "MA Education",
+      "MA Public Administration",
+    ],
     emi: "May be available",
     naac: "A+",
     feeBand: "under1",
@@ -329,7 +454,7 @@ const UNIVERSITIES = [
     city: "Mathura, Uttar Pradesh",
     state: "Uttar Pradesh",
     type: "Private University",
-    programs: ["MBA", "MCA"],
+    programs: ["MBA", "MCA", "BBA", "BCA", "B.Com (Hons.)"],
     emi: "May be available",
     naac: "A+",
     feeBand: "1to2",
@@ -501,8 +626,17 @@ const UNIVERSITIES = [
   },
 ].map((university) => ({
   ...university,
+  programs: Array.from(
+    new Set([
+      ...university.programs,
+      ...getUniversityBrochures(university.id)
+        .map(({ course }) => course)
+        .filter((course) => PROGRAM_FILTER_OPTIONS.includes(course)),
+    ]),
+  ),
   image: getUniversityPhoto(university.id),
   imageSrcSet: getUniversityPhotoSrcSet(university.id),
+  logo: getUniversityLogo(university.id),
 }));
 
 /* =========================================================
@@ -511,12 +645,12 @@ const UNIVERSITIES = [
 
 const DEFAULT_FAQ = [
   {
-    q: "What is the duration of the program?",
-    a: "The program is generally completed in two years across four semesters. The exact academic calendar and maximum completion period should be confirmed with the university.",
+    q: "How long does an online program take?",
+    a: "The usual nominal duration depends on the degree (many bachelor's programs are three years and master's programs are two years). Confirm the exact semester plan and maximum completion period for your chosen course and intake.",
   },
   {
     q: "Who is eligible to apply?",
-    a: "Applicants usually need a completed graduation degree from a recognised institution. Marks, equivalence, entrance requirements and work-experience rules can vary by university and program.",
+    a: "Eligibility differs by degree. Bachelor's programs generally require a qualifying school-leaving credential; master's programs generally require a recognised bachelor's degree. Marks, equivalence, entrance and work-experience requirements are university- and course-specific.",
   },
   {
     q: "Can working professionals pursue this program?",
@@ -532,7 +666,15 @@ const DEFAULT_FAQ = [
   },
   {
     q: "Are specializations available?",
-    a: "Specializations may include marketing, finance, human resources, business analytics, operations, information technology and international business. Availability can vary by intake.",
+    a: "Specialisation availability varies by course and intake. Check the current official prospectus for the exact choices, elective rules and any additional fees.",
+  },
+  {
+    q: "Are scholarships available?",
+    a: "Scholarships and fee concessions are not confirmed for every online course or intake. Ask the university for the current policy, eligibility, benefit amount, deadline, renewal conditions and whether the award can be combined with offers.",
+  },
+  {
+    q: "Where can I find faculty qualifications and experience?",
+    a: "Faculty assignments can change by course and term. Request the current course-specific faculty directory and confirm qualifications, teaching or industry experience, and the format for faculty interaction.",
   },
   {
     q: "Is EMI or instalment payment available?",
@@ -610,6 +752,8 @@ const DETAIL_OVERRIDES = {
     tagline:
       "A flexible online MBA and MCA learning experience for graduates and working professionals.",
     structure: "99 credits stated in the supplied brochure",
+    specializationProgram: "MBA",
+    curriculumProgram: "MBA",
     specializations: [
       "Business Analytics",
       "Data Science",
@@ -668,6 +812,7 @@ const DETAIL_OVERRIDES = {
   "manipal-university-online": {
     tagline:
       "Flexible online postgraduate and undergraduate programs for distance learners.",
+    specializationProgram: "MBA",
     specializations: [
       "Marketing Management",
       "Finance Management",
@@ -680,6 +825,7 @@ const DETAIL_OVERRIDES = {
   "chandigarh-university-online": {
     tagline:
       "Online management and technology degrees for distance and working learners.",
+    specializationProgram: "MBA",
     specializations: [
       "Marketing",
       "Finance",
@@ -690,6 +836,15 @@ const DETAIL_OVERRIDES = {
   },
   "lovely-professional-university-online": {
     tagline: "A wide catalog of online undergraduate and postgraduate degrees.",
+    specializationProgram: "MBA",
+    scholarshipNote:
+      "The official site lists a Jai Jawan Scholarship and references 2025–26 and 2026–27 intakes; current eligibility and benefit amounts were not verified.",
+    profileSources: [
+      {
+        label: "LPU Online Jai Jawan Scholarship",
+        url: "https://www.lpuonline.com/jai-jawan-scholarship",
+      },
+    ],
     specializations: [
       "Marketing",
       "Finance",
@@ -701,6 +856,15 @@ const DETAIL_OVERRIDES = {
   "jain-university-online": {
     tagline:
       "Online degrees with an emphasis on business and technology tracks.",
+    specializationProgram: "MBA",
+    scholarshipNote:
+      "JAIN Online publishes a scholarships page; the current award-wise eligibility and benefit amounts were not verified.",
+    profileSources: [
+      {
+        label: "JAIN Online scholarships",
+        url: "https://onlinejain.com/scholarships",
+      },
+    ],
     specializations: [
       "Marketing",
       "Finance",
@@ -712,6 +876,7 @@ const DETAIL_OVERRIDES = {
   "nmims-online": {
     tagline:
       "Online management programs designed for learners seeking flexible postgraduate study.",
+    specializationProgram: "MBA",
     specializations: [
       "Marketing",
       "Finance",
@@ -720,7 +885,205 @@ const DETAIL_OVERRIDES = {
       "Business Analytics",
     ],
   },
+  "upes-online": {
+    programsVerified: true,
+    specializationProgram: "MBA",
+    specializations: [
+      "Oil and Gas",
+      "Power",
+      "Logistics and Supply Chain",
+      "Business Analytics",
+      "Digital Business",
+      "Infrastructure",
+      "Operations",
+      "International Business",
+      "Human Resource",
+      "Marketing",
+      "Finance",
+    ],
+    profileSources: [
+      {
+        label: "UPES Online MBA programs",
+        url: "https://upesonline.ac.in/online-mba-courses",
+      },
+      {
+        label: "UPES Online program sitemap",
+        url: "https://upesonline.ac.in/sitemap.xml",
+      },
+    ],
+  },
+  "kurukshetra-university-online": {
+    programsVerified: true,
+    specializationProgram: "MBA",
+    specializations: [
+      "Business Analytics",
+      "Finance",
+      "Human Resource Management",
+      "IT Management",
+      "Marketing Management",
+    ],
+    profileSources: [
+      {
+        label: "Kurukshetra University Online MBA",
+        url: "https://www.kukonline.ac.in/online-mba",
+      },
+      {
+        label: "Kurukshetra University Online course sitemap",
+        url: "https://www.kukonline.ac.in/sitemap.xml",
+      },
+    ],
+  },
+  "manav-rachna-online": {
+    programsVerified: true,
+    specializationProgram: "MCA",
+    specializations: ["Cloud Computing and Internet of Things"],
+    durationDetails: { "MA English": "2 years" },
+    profileSources: [
+      {
+        label: "Manav Rachna Online MBA",
+        url: "https://manavrachnaonline.com/online-mba/",
+      },
+      {
+        label: "Manav Rachna Online MCA",
+        url: "https://manavrachnaonline.com/online-mca/",
+      },
+      {
+        label: "Manav Rachna Online BBA",
+        url: "https://manavrachnaonline.com/online-bba/",
+      },
+      {
+        label: "Manav Rachna Online BCA",
+        url: "https://manavrachnaonline.com/online-bca/",
+      },
+      {
+        label: "Manav Rachna Online M.Com",
+        url: "https://manavrachnaonline.com/online-mcom/",
+      },
+      {
+        label: "Manav Rachna Online MA English information",
+        url: "https://manavrachnaonline.com/blogs/online-ma-english-degree-value-curriculum-and-job-opportunities/",
+      },
+      {
+        label: "Manav Rachna Online MCA in Cloud Computing and IoT",
+        url: "https://manavrachnaonline.com/online-mca/mca-in-cloud-computing-and-internet-of-things/",
+      },
+    ],
+  },
+  "parul-university-online": {
+    programsVerified: true,
+    profileSources: [
+      {
+        label: "Parul University Online program sitemap",
+        url: "https://paruluniversity.online/wp-sitemap-posts-programs-1.xml",
+      },
+      {
+        label: "Parul University Online MBA",
+        url: "https://paruluniversity.online/postgraduate/online-mba-program/",
+      },
+      {
+        label: "Parul University Online BBA",
+        url: "https://paruluniversity.online/undergraduate/online-bba-program/",
+      },
+    ],
+  },
+  "mangalayatan-university-online": {
+    programsVerified: true,
+    specializationProgram: "MBA and MBA Plus",
+    specializations: [
+      "Finance",
+      "Marketing",
+      "Operations",
+      "Human Resources",
+      "Supply Chain",
+      "Business Analytics",
+      "Information Technology",
+      "Digital Marketing",
+    ],
+    durationDetails: {
+      BA: "3 years / 6 semesters",
+      BBA: "3 years / 6 semesters",
+      MBA: "2 years / 4 semesters",
+      "MBA Plus": "2 years / 4 semesters",
+      MCA: "2 years / 4 semesters",
+      "M.Com": "2 years / 4 semesters",
+    },
+    feeDetails: {
+      MBA: {
+        tuition: "Rs. 15,000 per semester",
+        examination: "Rs. 1,500 per semester",
+        registration: "Rs. 1,000 one-time",
+        total: "Rs. 67,000",
+      },
+      BBA: {
+        tuition: "Rs. 9,000 per semester",
+        examination: "Rs. 1,500 per semester",
+        registration: "Rs. 1,000 one-time",
+        total: "Rs. 64,000",
+      },
+      BA: {
+        tuition: "Rs. 5,000 per semester",
+        examination: "Rs. 1,500 per semester",
+        registration: "Rs. 1,000 one-time",
+        total: "Rs. 40,000",
+      },
+      "M.Com": {
+        tuition: "Rs. 7,000 per semester",
+        examination: "Rs. 1,500 per semester",
+        registration: "Rs. 1,000 one-time",
+        total: "Rs. 35,000",
+      },
+    },
+    paymentOptions: "UPI, credit cards, debit cards and net banking",
+    scholarshipNote:
+      "The official site has a scholarship information page, but current award eligibility and benefits were not verified.",
+    profileSources: [
+      {
+        label: "Mangalayatan University Online course list",
+        url: "https://www.muonline.ac.in/course-list.php",
+      },
+      {
+        label: "Mangalayatan University Online MBA",
+        url: "https://www.muonline.ac.in/courses/mba",
+      },
+      {
+        label: "Mangalayatan University Online BBA",
+        url: "https://www.muonline.ac.in/courses/bba",
+      },
+      {
+        label: "Mangalayatan University Online BA",
+        url: "https://www.muonline.ac.in/courses/ba",
+      },
+      {
+        label: "Mangalayatan University Online M.Com",
+        url: "https://www.muonline.ac.in/courses/mcom",
+      },
+      {
+        label: "Mangalayatan University Online payment procedure",
+        url: "https://www.muonline.ac.in/payment-procedure.php",
+      },
+      {
+        label: "Mangalayatan University Online scholarship information",
+        url: "https://www.muonline.ac.in/scholarship.php",
+      },
+    ],
+  },
+  "gla-university-online": {
+    programsVerified: true,
+    profileSources: [
+      {
+        label: "GLA Online official program information",
+        url: "https://glaonline.com/",
+      },
+    ],
+  },
 };
+
+function getProgramDuration(program, university) {
+  return (
+    university.durationDetails?.[program] ||
+    "Not verified; confirm the current programme duration"
+  );
+}
 
 function getDetailData(id) {
   const base =
@@ -754,7 +1117,7 @@ function getDetailData(id) {
       recognition: "Verify before applying",
     },
     overview: {
-      duration: "2 years across 4 semesters",
+      duration: "Varies by program; see verified details below or confirm with the university",
       structure:
         override.structure || "Credit-based structure as per university norms",
       eligibility:
@@ -766,7 +1129,17 @@ function getDetailData(id) {
         "Learners may receive access to live or recorded classes, digital learning material, faculty interaction, academic support and online assessments. Services can vary by cohort.",
     },
     specializations: override.specializations || DEFAULT_SPECIALIZATIONS,
+    hasPublishedSpecializations: Boolean(override.specializations),
+    specializationProgram: override.specializationProgram,
+    durationDetails: override.durationDetails || {},
+    feeDetails: override.feeDetails || {},
+    paymentOptions: override.paymentOptions,
+    profileSources: override.profileSources || [],
+    programsVerified: Boolean(override.programsVerified),
+    scholarshipNote: override.scholarshipNote,
     semesters: override.semesters || DEFAULT_SEMESTERS,
+    hasPublishedCurriculum: Boolean(override.semesters),
+    curriculumProgram: override.curriculumProgram,
     recognitionChecklist: [
       "Current UGC-DEB entitlement for the specific program",
       "Current specialization availability",
@@ -783,11 +1156,11 @@ function getDetailData(id) {
       "Keep the application, payment receipt and admission confirmation.",
     ],
     careerSupport: [
-      "Live and recorded learning resources for schedule flexibility",
-      "Faculty interaction and academic guidance",
-      "Projects that connect concepts with practical business situations",
-      "Resume, interview and mentorship support may be available",
-      "Career services and hiring support can vary by university and cohort",
+      "Confirm whether live classes, recordings and digital learning resources are included for the current cohort.",
+      "Check faculty interaction, academic advising and project supervision arrangements.",
+      "Review practical assignments, capstone or project requirements for the selected program.",
+      "Ask whether online learners can access career services, resume or interview support and mentorship.",
+      "Confirm career-service eligibility, duration, any additional charges and whether employer opportunities are guaranteed (they generally are not).",
     ],
     whoShouldApply: [
       "Graduates seeking a flexible postgraduate qualification",
@@ -796,9 +1169,11 @@ function getDetailData(id) {
       "Learners who can manage independent study and online assessments",
     ],
     faq: DEFAULT_FAQ,
-    lastReviewed: "29 September 2026",
+    lastReviewed:
+      "Profile framework updated; fees, awards, faculty and intake details require university confirmation",
   };
 }
+
 
 /* =========================================================
    ICONS
@@ -864,11 +1239,20 @@ function ShieldIcon({ className = "h-4 w-4" }) {
 function CounsellingButton({
   label = "Book Free Counselling",
   className = secondaryButtonCls,
+  university,
 }) {
   return (
-    <a href={COUNSELLING_PATH} className={className}>
+    <Link
+      to={COUNSELLING_PATH}
+      state={
+        university
+          ? { preferredUniversity: university.name }
+          : undefined
+      }
+      className={className}
+    >
       {label}
-    </a>
+    </Link>
   );
 }
 
@@ -1120,6 +1504,32 @@ function CampusImage({ university, index }) {
   return <CampusArt index={index} name={university.name} />;
 }
 
+function UniversityLogo({ university, className = "h-12 w-12" }) {
+  const [failed, setFailed] = useState(false);
+
+  if (!university.logo || failed) {
+    return (
+      <span
+        className={`fu-display flex shrink-0 items-center justify-center rounded-xl border border-[#D9E3F7] bg-[#EAF1FF] font-bold text-[#1F4FD8] ${className}`}
+        aria-hidden="true"
+      >
+        {initialsOf(university.name)}
+      </span>
+    );
+  }
+
+  return (
+    <img
+      src={university.logo}
+      alt={`${university.name} logo`}
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(true)}
+      className={`shrink-0 rounded-xl border border-[#D9E3F7] bg-white object-contain p-1.5 ${className}`}
+    />
+  );
+}
+
 /* =========================================================
    UNIVERSITY CARD
 ========================================================= */
@@ -1161,12 +1571,7 @@ function UniversityCard({ university, index, onOpen }) {
 
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center gap-3">
-          <span
-            className="fu-display flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#D9E3F7] bg-[#EAF1FF] font-bold text-[#1F4FD8]"
-            aria-hidden="true"
-          >
-            {initialsOf(university.name)}
-          </span>
+          <UniversityLogo university={university} />
 
           <span className="min-w-0">
             <span className="fu-display block text-lg font-bold leading-snug text-[#0B2A6F]">
@@ -1265,10 +1670,14 @@ const NAV_LINKS = [
   { id: "overview", label: "Overview" },
   { id: "programs", label: "Programs" },
   { id: "recognition", label: "Recognition" },
-  { id: "fees", label: "Fees" },
+  { id: "fees", label: "Courses & fees" },
+  { id: "scholarships", label: "Scholarships" },
+  { id: "faculty", label: "Faculty" },
+  { id: "admission", label: "Admission" },
   { id: "eligibility", label: "Eligibility" },
-  { id: "career", label: "Career Support" },
+  { id: "career", label: "Learning & careers" },
   { id: "faq", label: "FAQ" },
+  { id: "sources", label: "Sources" },
 ];
 
 function RelatedUniversityCard({ university, onSelect }) {
@@ -1286,11 +1695,10 @@ function RelatedUniversityCard({ university, onSelect }) {
   return (
     <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-300 hover:shadow-[0_18px_40px_-18px_rgba(11,42,111,0.35)]">
       <div>
-        <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-blue-600 text-sm font-bold text-white">
-          {initialsOf(university.name)}
+        <div className="mb-3 flex items-center gap-3">
+          <UniversityLogo university={university} className="h-12 w-12" />
+          <h3 className="font-semibold text-slate-900">{university.name}</h3>
         </div>
-
-        <h3 className="font-semibold text-slate-900">{university.name}</h3>
 
         <p className="mt-1 text-sm text-slate-500">
           {university.city} · {university.type}
@@ -1371,10 +1779,16 @@ function UniversityDetailPage({ activeId, onBack, onSelectUniversity }) {
                 <Pill>{university.type}</Pill>
               </div>
 
-              <h1 className="mt-2 text-3xl font-bold leading-tight text-slate-900 sm:text-4xl">
-                {university.name}{" "}
-                <span className="text-blue-600">MBA 2026 Guide</span>
-              </h1>
+              <div className="mt-2 flex items-center gap-3 sm:gap-4">
+                <UniversityLogo
+                  university={university}
+                  className="h-14 w-14 sm:h-16 sm:w-16"
+                />
+                <h1 className="min-w-0 text-2xl font-bold leading-tight text-slate-900 sm:text-4xl">
+                  {university.name}{" "}
+                  <span className="text-blue-600">Online Degree Guide</span>
+                </h1>
+              </div>
 
               <p className="mt-2 text-sm font-medium text-slate-500">
                 {university.city}
@@ -1401,7 +1815,10 @@ function UniversityDetailPage({ activeId, onBack, onSelectUniversity }) {
               </div>
 
               <div className="mt-7 flex flex-wrap gap-3">
-                <CounsellingButton label="Book Free Counselling" />
+                <CounsellingButton
+                  label="Book Free Counselling"
+                  university={university}
+                />
 
                 <a href="#programs" className={secondaryButtonCls}>
                   View Programs
@@ -1490,7 +1907,7 @@ function UniversityDetailPage({ activeId, onBack, onSelectUniversity }) {
         </div>
       </nav>
 
-      <main className="mx-auto max-w-6xl space-y-16 px-6 py-14">
+      <main className="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:space-y-16 sm:px-6 sm:py-14">
         {/* OVERVIEW */}
         <section id="overview" className="scroll-mt-28">
           <SectionHeading
@@ -1544,26 +1961,62 @@ function UniversityDetailPage({ activeId, onBack, onSelectUniversity }) {
         <section id="programs" className="scroll-mt-28">
           <SectionHeading
             eyebrow="Programs and specializations"
-            title="Compare the curriculum and career fit"
-            subtitle="Specializations and subjects may change by academic session or intake."
+            title="Programs and specializations"
+            subtitle={
+              university.programsVerified
+                ? "These program names were listed in university online-program material checked on 18 October 2026; confirm intake availability and the exact course details before applying."
+                : "Program names shown in this directory have not all been verified against a current university catalog. Confirm availability, options and syllabus with the university."
+            }
           />
 
           <div className="flex flex-wrap gap-2">
-            {university.specializations.map((specialization) => (
+            {university.programs.map((program) => (
               <span
-                key={specialization}
-                className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+                key={program}
+                className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-sm font-semibold text-blue-800"
               >
-                {specialization}
+                Online {program}
               </span>
             ))}
           </div>
 
-          <div className="mt-10">
-            <h3 className="mb-4 text-lg font-semibold text-slate-900">
-              Semester-wise curriculum overview
+          <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-5">
+            <h3 className="text-lg font-semibold text-slate-900">
+              Specialisation options
             </h3>
+            {university.hasPublishedSpecializations ? (
+              <>
+                <p className="mt-1 text-sm text-slate-600">
+                  Options listed for Online {university.specializationProgram}
+                  in available profile material; confirm they are offered for
+                  your current intake.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {university.specializations.map((specialization) => (
+                    <span
+                      key={specialization}
+                      className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-700"
+                    >
+                      {specialization}
+                    </span>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                A current, university-published specialisation list is not
+                available in this profile yet. Request the official course
+                prospectus to check options, elective rules and additional
+                charges.
+              </p>
+            )}
+          </div>
 
+          {university.hasPublishedCurriculum ? (
+            <div className="mt-10">
+              <h3 className="mb-4 text-lg font-semibold text-slate-900">
+                Online {university.curriculumProgram} curriculum outline
+              </h3>
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-2">
               <div
                 role="tablist"
@@ -1609,15 +2062,29 @@ function UniversityDetailPage({ activeId, onBack, onSelectUniversity }) {
               )}
             </ul>
           </div>
+          ) : (
+            <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm leading-6 text-slate-600">
+              Detailed, university-specific syllabus and semester-wise course
+              credits are not available in this profile. Ask for the current
+              official syllabus; curriculum varies by degree and admission
+              session.
+            </div>
+          )}
         </section>
 
         {/* RECOGNITION */}
         <section id="recognition" className="scroll-mt-28">
           <SectionHeading
             title="Recognition and verification"
-            subtitle="Always verify current recognition and entitlement before applying."
+            subtitle="Institution-level accreditation and approval of a specific online program are different checks. Verify the current status before enrolling."
           />
 
+          <p className="mb-5 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm leading-6 text-slate-700">
+            The directory may show an institution-level NAAC grade, but this
+            alone does not confirm UGC-DEB entitlement for every online
+            programme. Confirm the university, exact degree and academic
+            session on current official regulator and university records.
+          </p>
           <div className="grid gap-6 lg:grid-cols-2">
             <ul className="space-y-3">
               {university.recognitionChecklist.map((item) => (
@@ -1657,43 +2124,219 @@ function UniversityDetailPage({ activeId, onBack, onSelectUniversity }) {
         {/* FEES */}
         <section id="fees" className="scroll-mt-28">
           <SectionHeading
-            title="Fees and EMI"
-            subtitle="Confirm the complete cost before making a payment."
+            title="Courses, duration and fees"
+            subtitle="The directory lists these online programs for this university. Ask for the current intake fee schedule and confirm the course is accepting applications."
           />
 
-          <div className="rounded-2xl border border-yellow-200 bg-yellow-50 p-6 text-sm leading-relaxed text-slate-700">
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-170 text-left text-sm">
+                <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                  <tr>
+                    <th scope="col" className="px-5 py-4">Online program</th>
+                    <th scope="col" className="px-5 py-4">Typical duration*</th>
+                    <th scope="col" className="px-5 py-4">Tuition and fee structure</th>
+                    <th scope="col" className="px-5 py-4">Payment options</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {university.programs.map((program) => (
+                    <tr key={program}>
+                      <th scope="row" className="px-5 py-4 font-semibold text-slate-900">
+                        Online {program}
+                      </th>
+                      <td className="px-5 py-4 text-slate-600">
+                        {getProgramDuration(program, university)}
+                      </td>
+                      <td className="px-5 py-4 text-slate-600">
+                        {university.feeDetails[program] ? (
+                          <>
+                            <span className="block">
+                              Tuition: {university.feeDetails[program].tuition}
+                            </span>
+                            <span className="block">
+                              Examination: {university.feeDetails[program].examination}
+                            </span>
+                            <span className="block">
+                              Registration: {university.feeDetails[program].registration}
+                            </span>
+                            <strong className="mt-1 block text-slate-900">
+                              Published total: {university.feeDetails[program].total}
+                            </strong>
+                          </>
+                        ) : (
+                          <>
+                            Current amount and instalment schedule not verified.
+                            Request the official fee breakup.
+                          </>
+                        )}
+                      </td>
+                      <td className="px-5 py-4 text-slate-600">
+                        {university.paymentOptions ||
+                          "EMI / instalments subject to university or lender terms; availability not verified."}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="border-t border-slate-100 bg-slate-50 px-5 py-4 text-xs leading-5 text-slate-500">
+              Fee figures are shown only where an official university course
+              page was accessible during the source check on 18 October 2026.
+              They may change by intake; confirm exact fee components, maximum
+              completion time, discounts, scholarships, EMI interest and
+              refund rules before applying.
+            </p>
+          </div>
+
+          <div className="mt-4 rounded-2xl border border-yellow-200 bg-yellow-50 p-5 text-sm leading-relaxed text-slate-700">
             {university.overview.feeNote}
 
             <p className="mt-3">
-              EMI may be available. Ask about interest, processing charges,
-              instalment dates, refund rules and the final total payable amount.
+              EMI or instalment plans are not guaranteed. Ask about interest,
+              processing charges, instalment dates, refund rules and the final
+              total payable amount before making payment.
             </p>
           </div>
+        </section>
+
+        <section id="scholarships" className="scroll-mt-28">
+          <SectionHeading
+            title="Scholarships and financial support"
+            subtitle="Awards and concessions are intake-specific. Confirm availability and terms with the university before relying on them."
+          />
+
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            {university.scholarshipNote && (
+              <p className="border-b border-slate-100 bg-blue-50 px-5 py-4 text-sm leading-6 text-slate-700">
+                {university.scholarshipNote}
+              </p>
+            )}
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-150 text-left text-sm">
+                <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                  <tr>
+                    <th scope="col" className="px-5 py-4">What to ask about</th>
+                    <th scope="col" className="px-5 py-4">Eligibility to confirm</th>
+                    <th scope="col" className="px-5 py-4">Possible benefit</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-slate-600">
+                  <tr>
+                    <th scope="row" className="px-5 py-4 font-semibold text-slate-900">Merit awards</th>
+                    <td className="px-5 py-4">Academic marks, entrance or other published criteria</td>
+                    <td className="px-5 py-4">Fee concession only if officially offered and awarded</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" className="px-5 py-4 font-semibold text-slate-900">Category or need-based support</th>
+                    <td className="px-5 py-4">Applicable category, income threshold and supporting documents</td>
+                    <td className="px-5 py-4">Benefit and eligible fee components as stated in the policy</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" className="px-5 py-4 font-semibold text-slate-900">Early-payment / instalment offers</th>
+                    <td className="px-5 py-4">Payment deadline, course and intake conditions</td>
+                    <td className="px-5 py-4">Any reduction or financing terms listed in the official offer</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p className="border-t border-slate-100 bg-slate-50 px-5 py-4 text-xs leading-5 text-slate-500">
+              These are categories to enquire about, not confirmed scholarships
+              at {university.name}. No award amount or eligibility is
+              represented as currently available. Ask for the written policy,
+              application deadline, renewal rules and stacking restrictions.
+            </p>
+          </div>
+        </section>
+
+        <section id="faculty" className="scroll-mt-28">
+          <SectionHeading
+            title="Faculty and academic support"
+            subtitle="Faculty assignments can differ by program, term and cohort. Request the latest official teaching-team information."
+          />
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[
+              ["Qualifications", "Check faculty qualifications and subject-area fit for your chosen degree."],
+              ["Teaching and industry experience", "Ask for current faculty profiles, relevant teaching tenure and professional experience."],
+              ["Online teaching approach", "Confirm live-session access, recordings, office hours and faculty interaction."],
+              ["Academic guidance", "Check who supports projects, assessments, mentoring and learner queries."],
+            ].map(([title, body]) => (
+              <article key={title} className="rounded-2xl border border-slate-200 bg-white p-5">
+                <h3 className="font-semibold text-slate-900">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600">{body}</p>
+              </article>
+            ))}
+          </div>
+          <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-600">
+            A verified, current faculty roster with individual names,
+            qualifications and experience was not included in the available
+            university material; this profile does not invent faculty
+            biographies. Request the current course-specific faculty directory
+            from {university.name}.
+          </p>
+        </section>
+
+        <section id="admission" className="scroll-mt-28">
+          <SectionHeading
+            title="Admission process"
+            subtitle="A practical checklist for online applicants. Exact steps and deadlines vary by course and intake."
+          />
+
+          <ol className="grid gap-4 sm:grid-cols-2">
+            {[
+              ["Choose a program", "Check the current online course catalogue, specialisation availability and intake dates."],
+              ["Check eligibility", "Verify qualification, marks, equivalence, work-experience and any entrance requirements."],
+              ["Prepare documents", "Keep identity, photograph, academic records and category documents ready where applicable."],
+              ["Apply and pay securely", "Use the official university application channel; review the fee schedule, refund policy and payment receipt."],
+              ["Complete verification", "Respond to document checks and track the admission confirmation and student login."],
+              ["Plan your study", "Review orientation, LMS access, live-class calendar, assignment rules and examination schedule."],
+            ].map(([title, body], index) => (
+              <li key={title} className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-5">
+                <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-800">
+                  {index + 1}
+                </span>
+                <span>
+                  <strong className="text-slate-900">{title}</strong>
+                  <span className="mt-1 block text-sm leading-6 text-slate-600">{body}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
         </section>
 
         {/* ELIGIBILITY */}
         <section id="eligibility" className="scroll-mt-28">
           <SectionHeading
             title="Eligibility"
-            subtitle="Eligibility rules should be confirmed for the exact program and intake."
+            subtitle="Eligibility is program-specific. Confirm the current admission notice and document requirements."
           />
 
           <div className="rounded-2xl border border-blue-100 bg-blue-50 p-6 text-sm leading-relaxed text-slate-700">
-            {university.overview.eligibility}
+            {university.programs.some((program) =>
+              ["BA", "BBA", "BCA", "B.Com"].includes(program),
+            )
+              ? "Entry requirements differ across the undergraduate and postgraduate programs listed on this page. Confirm the required school-leaving qualification and subject/mark criteria for bachelor's programs, and a recognised bachelor's degree, minimum marks, equivalence rules and any entrance or work-experience requirements for master's programs."
+              : university.overview.eligibility}
+            <p className="mt-3">
+              Also confirm whether final-year students can apply, accepted
+              degree equivalencies, category documentation, and the rules for
+              international applicants.
+            </p>
           </div>
         </section>
 
         {/* CAREER */}
         <section id="career" className="scroll-mt-28">
           <SectionHeading
-            title="Career Support"
-            subtitle="Career support can help with preparation, but outcomes are not guaranteed."
+            title="Learning mode, examinations and career support"
+            subtitle="Online learner services differ by course and cohort. Confirm delivery, assessment and career-service terms before applying."
           />
 
           <div className="grid gap-6 lg:grid-cols-2">
             <div>
               <h3 className="mb-3 text-sm font-semibold text-slate-900">
-                Learning experience
+                Online learning experience
               </h3>
 
               <ul className="space-y-3">
@@ -1725,12 +2368,32 @@ function UniversityDetailPage({ activeId, onBack, onSelectUniversity }) {
                   </li>
                 ))}
               </ul>
+            </div>
 
+            <div>
+              <h3 className="mb-3 text-sm font-semibold text-slate-900">
+                Examinations and assessment
+              </h3>
+              <ul className="space-y-3 text-sm leading-6 text-slate-700">
+                <li>Confirm whether examinations are remote-proctored, centre-based or use a combination.</li>
+                <li>Check exam calendars, attendance rules, retakes, assignment weighting and practical or project requirements.</li>
+                <li>Ask what device, internet, identity-verification and technical requirements apply.</li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="mb-3 text-sm font-semibold text-slate-900">
+                Placement and career assistance
+              </h3>
+              <ul className="space-y-3 text-sm leading-6 text-slate-700">
+                <li>Check whether online learners can access career services, job boards or employer events.</li>
+                <li>Ask about resume reviews, interview practice, career counselling and mentorship availability.</li>
+                <li>Confirm service eligibility, duration, geographic limits and additional charges.</li>
+              </ul>
               <p className="mt-4 text-xs leading-relaxed text-slate-500">
                 An online degree does not guarantee a promotion or placement.
-                Its value depends on prior experience, chosen specialization,
-                practical skills and how effectively the learner applies the
-                curriculum.
+                Ask for outcome definitions, cohort data and methodology before
+                relying on any placement claim.
               </p>
             </div>
           </div>
@@ -1758,10 +2421,57 @@ function UniversityDetailPage({ activeId, onBack, onSelectUniversity }) {
           </div>
 
           <p className="mt-4 text-xs leading-relaxed text-slate-400">
-            Last reviewed: {university.lastReviewed}. Recognition, fees,
+            Data note: {university.lastReviewed}. Recognition, fees,
             eligibility, specializations and admission details may change.
             Verify all details with the university before applying.
           </p>
+        </section>
+
+        <section id="sources" className="scroll-mt-28">
+          <SectionHeading
+            title="Official sources and data notes"
+            subtitle="Use university and regulator sources to confirm the exact course, intake and policy before applying."
+          />
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+            <p className="text-sm leading-6 text-slate-700">
+              Sources were checked on 18 October 2026. Where current programme
+              catalogs were accessible, links are provided below. Fees,
+              scholarships, faculty assignments and admission rules can change;
+              details are identified as unverified where current official
+              evidence was not available. A university-wide NAAC grade does
+              not by itself confirm current UGC-DEB entitlement for a specific
+              online degree.
+            </p>
+            <p className="mt-3 text-sm leading-6 text-slate-700">
+              Current 2026–27 programme-level UGC-DEB entitlement was not
+              verified for this profile. Check the regulator&apos;s live
+              programme list and match the institution, degree and session.
+            </p>
+            <ul className="mt-4 grid gap-2">
+              <li>
+                <a
+                  className="text-sm font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900"
+                  href="https://deb.ugc.ac.in/Home/HEI_Prog_List"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  UGC-DEB official institution and programme list
+                </a>
+              </li>
+              {university.profileSources.map((source) => (
+                <li key={source.url}>
+                  <a
+                    className="text-sm font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900"
+                    href={source.url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {source.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
 
         {/* GUIDANCE CTA */}
@@ -1783,6 +2493,7 @@ function UniversityDetailPage({ activeId, onBack, onSelectUniversity }) {
               <div className="shrink-0">
                 <CounsellingButton
                   label="Get My Shortlist"
+                  university={university}
                   className="inline-flex items-center justify-center rounded-xl bg-white px-5 py-3 text-sm font-semibold text-[#0B2A6F] transition duration-300 hover:-translate-y-0.5 hover:bg-[#FFF9E5] hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-white/30"
                 />
               </div>
@@ -1966,12 +2677,13 @@ export default function UniversitiesPage() {
               </span>
 
               <h1 className="mt-4 text-4xl font-extrabold leading-[1.05] text-[#0B2A6F] md:text-5xl lg:text-6xl">
-                Search Online MBA and MCA universities
+                Search universities and degree programs
               </h1>
 
               <p className="mt-4 max-w-xl text-lg text-[#5B6784]">
-                Filter by program, location, NAAC grade, fee range and EMI
-                availability.
+                Search all available universities, then filter by MBA, MCA,
+                M.Com, MA, BBA, BCA, B.Com or BA, along with location, NAAC
+                grade, fees and EMI options.
               </p>
             </div>
           </div>
@@ -2012,8 +2724,11 @@ export default function UniversitiesPage() {
                   onChange={(event) => setProgram(event.target.value)}
                 >
                   <option value="All">All</option>
-                  <option value="MBA">MBA</option>
-                  <option value="MCA">MCA</option>
+                  {PROGRAM_FILTER_OPTIONS.map((programOption) => (
+                    <option key={programOption} value={programOption}>
+                      {programOption}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -2139,8 +2854,10 @@ export default function UniversitiesPage() {
               </h2>
 
               <p className="mx-auto mt-2 max-w-md text-[#5B6784]">
-                Try removing a filter, or ask a counsellor to shortlist options
-                for your background.
+                Try removing a filter or ask a counsellor to shortlist options.
+                Course filters reflect programs listed in the available
+                university brochures; confirm the current offering with the
+                university before applying.
               </p>
 
               <div className="mt-5 flex flex-wrap justify-center gap-2">

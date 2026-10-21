@@ -7,6 +7,7 @@ import "./index.css";
 import ScrollToTop from "./components/ScrollToTop";
 import Analytics from "./components/Analytics";
 import Seo from "./components/Seo";
+import ScholarshipOfferPopup from "./components/ScholarshipOfferPopup";
 import {
   About,
   AdmissionsGuide,
@@ -43,6 +44,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
       <Analytics />
       <Seo />
       <ScrollToTop />
+      <ScholarshipOfferPopup />
       <Suspense
         fallback={
           <div
@@ -55,6 +57,9 @@ ReactDOM.createRoot(document.getElementById("root")).render(
       >
         <Routes>
           <Route path="/metaads" element={<MetaAdsLanding />} />
+          <Route path="/in" element={<App />}>
+            <Route index element={<Home />} />
+          </Route>
           <Route path="/" element={<App />}>
             {/* Main Pages */}
             <Route index element={<Home />} />
@@ -94,11 +99,6 @@ ReactDOM.createRoot(document.getElementById("root")).render(
               path="emi-scholarship-guide"
               element={<EmiScholarshipGuide />}
             />
-            <Route
-              path="verify-recognition"
-              element={<div className="p-10 text-center">Verify Recognition</div>}
-            />
-
             {/* 404 */}
             <Route path="*" element={<Notfound />} />
           </Route>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowRight, CheckCircle2, GraduationCap } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { submitCounsellingLead } from "../services/counsellingLeadService";
 import {
   getLeadTrackingData,
@@ -48,6 +48,28 @@ const universities = [
   "Sharda University Online",
   "Uttaranchal University Online",
   "UPES Online",
+  "Kurukshetra University Online",
+  "Vivekananda Global University Online",
+  "Manav Rachna Online",
+  "Sikkim Manipal University Online",
+  "Parul University Online",
+  "Mangalayatan University Online",
+  "GLA University Online",
+  "Galgotias University Online",
+  "Andhra University Online",
+  "Aligarh Muslim University Online",
+  "Jamia Hamdard Online",
+  "Guru Nanak Dev University Online",
+  "Bharathidasan University Online",
+  "Dr. M.G.R. Educational and Research Institute Online",
+  "Vellore Institute of Technology (VIT)",
+  "SRM University",
+  "Amrita Vishwa Vidyapeetham",
+  "IGNOU",
+  "Bharati Vidyapeeth",
+  "Vignan's Foundation for Science, Technology and Research",
+  "Mizoram University",
+  "Guru Ghasidas Vishwavidyalaya (GGU)",
   "Not sure yet",
 ];
 
@@ -68,7 +90,11 @@ function FormField({ id, label, error, children, className = "" }) {
 
 export default function Counselling() {
   const navigate = useNavigate();
-  const [formData, setFormData] = useState(initialFormData);
+  const location = useLocation();
+  const [formData, setFormData] = useState(() => ({
+    ...initialFormData,
+    preferredUniversity: location.state?.preferredUniversity || "",
+  }));
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -203,7 +229,7 @@ export default function Counselling() {
                     type="tel"
                     autoComplete="tel"
                     maxLength={20}
-                    pattern="[0-9+\-\s()]{7,20}"
+                    pattern="(?:[0-9]|\+|\s|\x2D|\x28|\x29){7,20}"
                     required
                     value={formData.mobileNumber}
                     onChange={handleChange}

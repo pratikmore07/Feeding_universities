@@ -290,7 +290,7 @@ function MetaAdsLeadForm() {
                   onChange={handleChange}
                   required
                   maxLength={20}
-                  pattern="[0-9+\-\s()]{7,20}"
+                  pattern="(?:[0-9]|\+|\s|\x2D|\x28|\x29){7,20}"
                   className={inputClassName}
                 />
               </Field>
