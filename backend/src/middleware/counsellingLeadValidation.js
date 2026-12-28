@@ -1,8 +1,8 @@
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const {
   getTrackingFields,
   validateTrackingFields,
 } = require("./tracking");
+const { validateContactFields } = require("./contactValidation");
 
 function clean(value) {
   if (value === undefined || value === null) {
@@ -31,21 +31,7 @@ function validateCounsellingLead(req, res, next) {
   const errors = {};
 
   if (!lead.name) errors.name = "Full name is required";
-  if (!lead.mobileNumber) {
-    errors.mobileNumber = "Mobile number is required";
-  } else if (!/^[0-9+\-\s()]{7,20}$/.test(lead.mobileNumber)) {
-    errors.mobileNumber = "Enter a valid mobile number";
-  }
-  if (!lead.email) {
-    errors.email = "Email is required";
-  } else if (!emailPattern.test(lead.email)) {
-    errors.email = "Enter a valid email address";
-  }
-  if (!lead.city) errors.city = "City is required";
-  if (!lead.state) errors.state = "State is required";
-  if (!lead.highestQualification) {
-    errors.highestQualification = "Highest qualification is required";
-  }
+  validateContactFields(lead, errors, { emailRequired: true });
   if (!lead.interestedProgram) {
     errors.interestedProgram = "Interested program is required";
   }
@@ -54,11 +40,11 @@ function validateCounsellingLead(req, res, next) {
     name: 200,
     mobileNumber: 20,
     email: 254,
-    city: 100,
-    state: 100,
-    highestQualification: 200,
     interestedProgram: 200,
     preferredUniversity: 200,
+    highestQualification: 200,
+    city: 100,
+    state: 100,
     budget: 100,
     preferredCallTime: 100,
     message: 3000,

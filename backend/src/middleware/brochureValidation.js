@@ -6,11 +6,11 @@ function clean(value) {
   return String(value).trim();
 }
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const {
   getTrackingFields,
   validateTrackingFields,
 } = require("./tracking");
+const { validateContactFields } = require("./contactValidation");
 
 function validateBrochureLead(req, res, next) {
   const body = req.body || {};
@@ -30,7 +30,7 @@ function validateBrochureLead(req, res, next) {
     message: clean(body.message),
 
     leadCategory: "Brochure Download",
-    sheetTab: "Brochure Leads",
+    sheetTab: "BROCHURE LEADS",
     formName: "Brochure Download Form",
     brochureName: clean(body.brochureName),
     brochureLink: clean(body.brochureLink),
@@ -43,17 +43,7 @@ function validateBrochureLead(req, res, next) {
     errors.name = "Full name is required";
   }
 
-  if (!lead.mobileNumber) {
-    errors.mobileNumber = "Mobile number is required";
-  } else if (!/^[0-9+\-\s()]{7,20}$/.test(lead.mobileNumber)) {
-    errors.mobileNumber = "Enter a valid mobile number";
-  }
-
-  if (!lead.email) {
-    errors.email = "Email address is required";
-  } else if (!emailPattern.test(lead.email)) {
-    errors.email = "Enter a valid email address";
-  }
+  validateContactFields(lead, errors, { emailRequired: true });
 
   if (!lead.universityPreference) {
     errors.universityPreference = "Preferred university is required";

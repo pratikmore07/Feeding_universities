@@ -120,7 +120,7 @@ async function appendBrochureLeadToGoogleSheet(lead) {
 
   const response = await sheets.spreadsheets.values.append({
     spreadsheetId: config.google.sheetId,
-    range: "'Brochure Leads'!A:AG",
+    range: "'BROCHURE LEADS'!A:AG",
     valueInputOption: "USER_ENTERED",
     insertDataOption: "INSERT_ROWS",
     requestBody: {

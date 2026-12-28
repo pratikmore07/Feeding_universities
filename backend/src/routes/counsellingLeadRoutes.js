@@ -5,9 +5,17 @@ const {
 const {
   validateCounsellingLead,
 } = require("../middleware/counsellingLeadValidation");
+const {
+  preventDuplicateLead,
+} = require("../middleware/preventDuplicateLead");
 
 const router = express.Router();
 
-router.post("/", validateCounsellingLead, createCounsellingLead);
+router.post(
+  "/",
+  validateCounsellingLead,
+  preventDuplicateLead,
+  createCounsellingLead,
+);
 
 module.exports = router;

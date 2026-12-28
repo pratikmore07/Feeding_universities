@@ -242,20 +242,13 @@ const Footer = () => {
 
         {/* Footer Bottom */}
         <div className="py-5 border-t border-slate-800 pt-6">
-          <div className="flex flex-col items-center justify-between gap-4 text-sm md:flex-row">
+          <div className="flex flex-col items-center justify-center gap-4 text-sm md:flex-row">
             {/* Copyright */}
             <p className="text-slate-500">
               © {new Date().getFullYear()} Feeding Universities. All rights
               reserved.
             </p>
 
-            {/* Built By */}
-            <p className="text-slate-500">
-              Built with <span className="text-red-400">♥</span> by{" "}
-              <span className="font-semibold text-white transition hover:text-[#F7C948]">
-                Pratiiii
-              </span>
-            </p>
           </div>
         </div>
       </div>

@@ -1,76 +1,40 @@
 import { useState } from "react";
 import { ArrowRight, CheckCircle2, GraduationCap } from "lucide-react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { submitCounsellingLead } from "../services/counsellingLeadService";
 import {
   getLeadTrackingData,
   trackLeadSubmission,
 } from "../services/analytics";
+import {
+  validateContactFields,
+} from "../utils/validation";
 
 const initialFormData = {
   name: "",
   mobileNumber: "",
   email: "",
-  city: "",
-  state: "",
-  highestQualification: "",
   interestedProgram: "",
-  preferredUniversity: "",
-  budget: "",
-  preferredCallTime: "",
-  message: "",
+  highestQualification: "",
 };
 
 const programs = [
   "Online MBA",
   "Executive MBA",
   "Online BBA",
+  "DBA",
   "Online MCA",
   "Online BCA",
-  "Online B.Com",
-  "Online M.Com",
-  "Online BA",
-  "Online MA",
   "Data Science",
   "AI & ML",
   "Cyber Security",
-  "Not sure yet",
-];
-
-const universities = [
-  "Amity University Online",
-  "Manipal University Online",
-  "Chandigarh University Online",
-  "Lovely Professional University Online",
-  "Jain University Online",
-  "NMIMS Online",
-  "DY Patil University Online",
-  "Sharda University Online",
-  "Uttaranchal University Online",
-  "UPES Online",
-  "Kurukshetra University Online",
-  "Vivekananda Global University Online",
-  "Manav Rachna Online",
-  "Sikkim Manipal University Online",
-  "Parul University Online",
-  "Mangalayatan University Online",
-  "GLA University Online",
-  "Galgotias University Online",
-  "Andhra University Online",
-  "Aligarh Muslim University Online",
-  "Jamia Hamdard Online",
-  "Guru Nanak Dev University Online",
-  "Bharathidasan University Online",
-  "Dr. M.G.R. Educational and Research Institute Online",
-  "Vellore Institute of Technology (VIT)",
-  "SRM University",
-  "Amrita Vishwa Vidyapeetham",
-  "IGNOU",
-  "Bharati Vidyapeeth",
-  "Vignan's Foundation for Science, Technology and Research",
-  "Mizoram University",
-  "Guru Ghasidas Vishwavidyalaya (GGU)",
-  "Not sure yet",
+  "Online B.Com",
+  "Online M.Com",
+  "Finance & Accounting",
+  "Online BA",
+  "Online MA",
+  "Psychology",
+  "English",
 ];
 
 const inputClassName =
@@ -90,11 +54,7 @@ function FormField({ id, label, error, children, className = "" }) {
 
 export default function Counselling() {
   const navigate = useNavigate();
-  const location = useLocation();
-  const [formData, setFormData] = useState(() => ({
-    ...initialFormData,
-    preferredUniversity: location.state?.preferredUniversity || "",
-  }));
+  const [formData, setFormData] = useState(initialFormData);
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -117,9 +77,21 @@ export default function Counselling() {
     setError("");
     setFieldErrors({});
 
+    const contactValidation = validateContactFields({
+      ...formData,
+      emailRequired: true,
+    });
+    if (Object.keys(contactValidation.errors).length > 0) {
+      setFieldErrors(contactValidation.errors);
+      setError("Please enter valid contact details.");
+      setLoading(false);
+      return;
+    }
+
     const trackingData = getLeadTrackingData("Counselling Page Form");
     const leadData = {
       ...formData,
+      mobileNumber: `+91${contactValidation.normalizedMobile}`,
       ...trackingData,
       leadCategory: "Counselling Lead",
       sheetTab: "COUNSELLING LEADS",
@@ -173,7 +145,7 @@ export default function Counselling() {
               {[
                 "Compare programs around your goals and budget",
                 "Understand eligibility and admission requirements",
-                "Choose when you would prefer a call",
+                "Get guidance on programs and admission options",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
                   <CheckCircle2
@@ -198,14 +170,18 @@ export default function Counselling() {
                 Request a counselling call
               </h2>
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Add your details and a counsellor will get in touch at your
-                preferred time.
+                Add your details and a counsellor will get in touch to help
+                with your education plans.
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
-                <FormField id="counselling-name" label="Full name *" error={fieldErrors.name}>
+                <FormField
+                  id="counselling-name"
+                  label="Full name *"
+                  error={fieldErrors.name}
+                >
                   <input
                     id="counselling-name"
                     name="name"
@@ -214,30 +190,43 @@ export default function Counselling() {
                     required
                     value={formData.name}
                     onChange={handleChange}
-                    placeholder="Your name"
+                    placeholder="Enter your full name"
                     className={inputClassName}
                   />
                 </FormField>
                 <FormField
                   id="counselling-mobile"
-                  label="Mobile *"
+                  label="Mobile number*"
                   error={fieldErrors.mobileNumber}
                 >
-                  <input
-                    id="counselling-mobile"
-                    name="mobileNumber"
-                    type="tel"
-                    autoComplete="tel"
-                    maxLength={20}
-                    pattern="(?:[0-9]|\+|\s|\x2D|\x28|\x29){7,20}"
-                    required
-                    value={formData.mobileNumber}
-                    onChange={handleChange}
-                    placeholder="Your phone number"
-                    className={inputClassName}
-                  />
+                  <div className="flex overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-blue-300 focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10">
+                    <span
+                      aria-hidden="true"
+                      className="flex items-center border-r border-slate-200 px-3.5 text-sm font-semibold text-slate-600"
+                    >
+                      +91
+                    </span>
+                    <input
+                      id="counselling-mobile"
+                      name="mobileNumber"
+                      type="tel"
+                      autoComplete="tel-national"
+                      maxLength={10}
+                      inputMode="numeric"
+                      pattern="[6-9][0-9]{9}"
+                      required
+                      value={formData.mobileNumber}
+                      onChange={handleChange}
+                      placeholder="10-digit mobile number"
+                      className="w-full min-w-0 bg-transparent px-3.5 py-3 text-sm text-slate-900 outline-none placeholder:text-slate-400"
+                    />
+                  </div>
                 </FormField>
-                <FormField id="counselling-email" label="Email *" error={fieldErrors.email}>
+                <FormField
+                  id="counselling-email"
+                  label="Email *"
+                  error={fieldErrors.email}
+                >
                   <input
                     id="counselling-email"
                     name="email"
@@ -250,59 +239,6 @@ export default function Counselling() {
                     placeholder="you@example.com"
                     className={inputClassName}
                   />
-                </FormField>
-                <FormField id="counselling-city" label="City *" error={fieldErrors.city}>
-                  <input
-                    id="counselling-city"
-                    name="city"
-                    autoComplete="address-level2"
-                    maxLength={100}
-                    required
-                    value={formData.city}
-                    onChange={handleChange}
-                    placeholder="Your city"
-                    className={inputClassName}
-                  />
-                </FormField>
-                <FormField id="counselling-state" label="State *" error={fieldErrors.state}>
-                  <input
-                    id="counselling-state"
-                    name="state"
-                    autoComplete="address-level1"
-                    maxLength={100}
-                    required
-                    value={formData.state}
-                    onChange={handleChange}
-                    placeholder="Your state"
-                    className={inputClassName}
-                  />
-                </FormField>
-                <FormField
-                  id="counselling-qualification"
-                  label="Highest qualification *"
-                  error={fieldErrors.highestQualification}
-                >
-                  <select
-                    id="counselling-qualification"
-                    name="highestQualification"
-                    required
-                    value={formData.highestQualification}
-                    onChange={handleChange}
-                    className={inputClassName}
-                  >
-                    <option value="">Select qualification</option>
-                    {[
-                      "Class 10",
-                      "Class 12",
-                      "Diploma",
-                      "Bachelor's degree",
-                      "Master's degree",
-                      "Doctorate",
-                      "Other",
-                    ].map((item) => (
-                      <option key={item} value={item}>{item}</option>
-                    ))}
-                  </select>
                 </FormField>
                 <FormField
                   id="counselling-program"
@@ -318,74 +254,25 @@ export default function Counselling() {
                     className={inputClassName}
                   >
                     <option value="">Select a program</option>
-                    {programs.map((item) => <option key={item} value={item}>{item}</option>)}
+                    {programs.map((item) => (
+                      <option key={item} value={item}>{item}</option>
+                    ))}
                   </select>
                 </FormField>
                 <FormField
-                  id="counselling-university"
-                  label="Preferred university"
-                  error={fieldErrors.preferredUniversity}
-                >
-                  <select
-                    id="counselling-university"
-                    name="preferredUniversity"
-                    value={formData.preferredUniversity}
-                    onChange={handleChange}
-                    className={inputClassName}
-                  >
-                    <option value="">Choose a university (optional)</option>
-                    {universities.map((item) => <option key={item} value={item}>{item}</option>)}
-                  </select>
-                </FormField>
-                <FormField id="counselling-budget" label="Budget" error={fieldErrors.budget}>
-                  <select
-                    id="counselling-budget"
-                    name="budget"
-                    value={formData.budget}
-                    onChange={handleChange}
-                    className={inputClassName}
-                  >
-                    <option value="">Choose a budget (optional)</option>
-                    <option value="Below ₹50,000">Below ₹50,000</option>
-                    <option value="₹50,000 - ₹1,00,000">₹50,000 - ₹1,00,000</option>
-                    <option value="₹1,00,001 - ₹2,00,000">₹1,00,001 - ₹2,00,000</option>
-                    <option value="Above ₹2,00,000">Above ₹2,00,000</option>
-                    <option value="Need guidance">Need guidance</option>
-                  </select>
-                </FormField>
-                <FormField
-                  id="counselling-call-time"
-                  label="Preferred call time"
-                  error={fieldErrors.preferredCallTime}
-                >
-                  <select
-                    id="counselling-call-time"
-                    name="preferredCallTime"
-                    value={formData.preferredCallTime}
-                    onChange={handleChange}
-                    className={inputClassName}
-                  >
-                    <option value="">Choose a time (optional)</option>
-                    <option value="Morning (9 AM - 12 PM)">Morning (9 AM - 12 PM)</option>
-                    <option value="Afternoon (12 PM - 4 PM)">Afternoon (12 PM - 4 PM)</option>
-                    <option value="Evening (4 PM - 7 PM)">Evening (4 PM - 7 PM)</option>
-                    <option value="Any time">Any time</option>
-                  </select>
-                </FormField>
-                <FormField
-                  id="counselling-message"
-                  label="Message"
-                  error={fieldErrors.message}
+                  id="counselling-qualification"
+                  label="Highest qualification"
+                  error={fieldErrors.highestQualification}
                   className="sm:col-span-2"
                 >
-                  <textarea
-                    id="counselling-message"
-                    name="message"
-                    rows={3}
-                    maxLength={3000}
-                    value={formData.message}
+                  <input
+                    id="counselling-qualification"
+                    name="highestQualification"
+                    type="text"
+                    maxLength={200}
+                    value={formData.highestQualification}
                     onChange={handleChange}
-                    placeholder="Anything else we should know? (optional)"
+                    placeholder="Enter your highest qualification"
                     className={inputClassName}
                   />
                 </FormField>

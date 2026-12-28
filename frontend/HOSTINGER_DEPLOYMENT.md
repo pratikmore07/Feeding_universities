@@ -24,7 +24,9 @@
    assigned upstream address, or set `VITE_API_BASE_URL` to the backend's
    HTTPS origin if it uses a separate domain. Rebuild after changing frontend
    environment variables; Vite embeds them in the static files. Do not deploy
-   until the configured API origin routes `/api` to the backend.
+   until `https://<configured-api-host>/api/health` returns JSON with
+   `"success": true`. A Hostinger 404 means the `/api` proxy is missing; a
+   connection reset means the Node.js app or its upstream is not reachable.
 5. Keep university PDF brochures in `frontend/public/Brochure/`. Add or
    update each university's available program choices in
    `frontend/src/data/universityBrochures.js`; the file names and letter case
@@ -46,13 +48,25 @@
    expose backend secrets in frontend `VITE_*` variables. The local
    `backend/.env` is now ignored by Git; rotate any active credentials that
    were present in its previously tracked version before deployment.
-4. Confirm the backend is reachable only through its HTTPS endpoint and that
-   its certificate is valid. The API emits HSTS when Hostinger forwards the
-   secure scheme to Node.
+   Configure `GOOGLE_SHEET_ID` once for the shared spreadsheet. Contact,
+   counselling, brochure, and Meta submissions target the `CONTACT LEADS`,
+   `COUNSELLING LEADS`, `BROCHURE LEADS`, and `META` tabs respectively.
+   Contact and counselling values are aligned to the existing row-1 headers.
+   Contact and counselling forms collect Full name, required +91 mobile number,
+   required Email, Interested program, and optional Highest qualification.
+   Brochure and Meta forms have their own field requirements. Timestamp, lead
+   identifiers, referrer, UTM, click IDs, and analytics metadata continue to
+   be added automatically and are saved when matching columns exist.
+4. Confirm `https://<backend-host>/api/health` returns
+   `{"success":true,"message":"Lead API is running"}` and that the backend is
+   reachable only through its HTTPS endpoint with a valid certificate. The
+   API emits HSTS when Hostinger forwards the secure scheme to Node.
 
 ## After deployment
 
 - Check that HTTP and `www` requests redirect to the canonical HTTPS domain.
+- Submit a counselling test lead and confirm it appears in the
+  `COUNSELLING LEADS` sheet before directing users to the form.
 - Confirm `/robots.txt`, `/sitemap.xml`, and direct nested-page refreshes work.
 - Run PageSpeed Insights on the deployed home and universities pages on mobile
   and desktop. Field Core Web Vitals are measured after real users visit the

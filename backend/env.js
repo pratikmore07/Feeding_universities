@@ -39,7 +39,6 @@ module.exports = {
 
   google: {
     sheetId: process.env.GOOGLE_SHEET_ID,
-    sheetRange: process.env.GOOGLE_SHEET_RANGE || "Leads!A:AJ",
     serviceAccountEmail: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
     privateKey: process.env.GOOGLE_PRIVATE_KEY
       ? process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, "\n")

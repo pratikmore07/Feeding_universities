@@ -5,33 +5,22 @@ import {
   getLeadTrackingData,
   trackLeadSubmission,
 } from "../../services/analytics";
+import { validateContactFields } from "../../utils/validation";
 
 const initialFormData = {
   name: "",
   mobileNumber: "",
   email: "",
-  city: "",
-  state: "",
   interestedProgram: "",
-  preferredUniversity: "",
-  budget: "",
-  message: "",
+  highestQualification: "",
 };
 
 const fieldLabels = {
   name: "Full name",
   mobileNumber: "Mobile number",
   email: "Email address",
-  city: "City",
-  state: "State",
   interestedProgram: "Interested program",
-  preferredUniversity: "Preferred university",
-  budget: "Budget",
-  message: "Message",
-  courseInterestedIn: "Interested program",
-  universityPreference: "Preferred university",
-  cityState: "City / State",
-  qualification: "Qualification",
+  highestQualification: "Highest qualification",
 };
 
 /* ---------- Style tokens (design only) ---------- */
@@ -100,14 +89,25 @@ const EnquiryForm = () => {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    setLoading(true);
     setError("");
+    const contactValidation = validateContactFields({
+      ...formData,
+      emailRequired: true,
+    });
+    if (Object.keys(contactValidation.errors).length > 0) {
+      setFieldErrors(contactValidation.errors);
+      setError("Please enter valid contact details.");
+      return;
+    }
+
+    setLoading(true);
     setFieldErrors({});
 
     try {
       const trackingData = getLeadTrackingData("Admission Enquiry");
       const response = await submitLead({
         ...formData,
+        mobileNumber: `+91${contactValidation.normalizedMobile}`,
         ...trackingData,
         ctaAction: "Form Submit",
         ctaLabel: "Submit Enquiry",
@@ -172,17 +172,16 @@ const EnquiryForm = () => {
         </div>
 
         <div className="grid grid-cols-1 gap-x-5 gap-y-5 px-6 py-8 sm:grid-cols-2 sm:px-10">
-          <SectionTitle>Personal details</SectionTitle>
+          <SectionTitle>Contact details</SectionTitle>
 
-          <div className="sm:col-span-2">
-            <label htmlFor="name" className={labelClass}>
-              Full Name *
-            </label>
-
+          <div>
+            <label htmlFor="name" className={labelClass}>Full name *</label>
             <input
               id="name"
               type="text"
               name="name"
+              autoComplete="name"
+              maxLength={200}
               placeholder="Enter your full name"
               value={formData.name}
               onChange={handleChange}
@@ -193,30 +192,40 @@ const EnquiryForm = () => {
 
           <div>
             <label htmlFor="mobileNumber" className={labelClass}>
-              Mobile Number *
+              Mobile number *
             </label>
-
-            <input
-              id="mobileNumber"
-              type="tel"
-              name="mobileNumber"
-              placeholder="Enter your mobile number"
-              value={formData.mobileNumber}
-              onChange={handleChange}
-              required
-              className={inputClass}
-            />
+            <div className="flex overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 shadow-sm transition duration-200 hover:border-indigo-300 hover:bg-white focus-within:border-indigo-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-indigo-500/15">
+              <span
+                aria-hidden="true"
+                className="flex items-center border-r border-slate-200 px-4 font-semibold text-slate-600"
+              >
+                +91
+              </span>
+              <input
+                id="mobileNumber"
+                type="tel"
+                name="mobileNumber"
+                autoComplete="tel-national"
+                maxLength={10}
+                inputMode="numeric"
+                pattern="[6-9][0-9]{9}"
+                placeholder="10-digit mobile number"
+                value={formData.mobileNumber}
+                onChange={handleChange}
+                required
+                className="w-full min-w-0 bg-transparent px-4 py-3 text-slate-800 placeholder-slate-400 outline-none"
+              />
+            </div>
           </div>
 
           <div>
-            <label htmlFor="email" className={labelClass}>
-              Email Address *
-            </label>
-
+            <label htmlFor="email" className={labelClass}>Email *</label>
             <input
               id="email"
               type="email"
               name="email"
+              autoComplete="email"
+              maxLength={254}
               placeholder="Enter your email address"
               value={formData.email}
               onChange={handleChange}
@@ -225,47 +234,10 @@ const EnquiryForm = () => {
             />
           </div>
 
-          <div>
-            <label htmlFor="city" className={labelClass}>
-              City *
-            </label>
-            <input
-              id="city"
-              type="text"
-              name="city"
-              placeholder="Enter your city"
-              value={formData.city}
-              onChange={handleChange}
-              required
-              className={inputClass}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="state" className={labelClass}>
-              State *
-            </label>
-            <input
-              id="state"
-              type="text"
-              name="state"
-              placeholder="Enter your state"
-              value={formData.state}
-              onChange={handleChange}
-              required
-              className={inputClass}
-            />
-          </div>
-
-          <div className="pt-2 sm:col-span-2">
-            <SectionTitle>Program details</SectionTitle>
-          </div>
-
           <div className="relative">
             <label htmlFor="interestedProgram" className={labelClass}>
-              Interested Program *
+              Interested program *
             </label>
-
             <select
               id="interestedProgram"
               name="interestedProgram"
@@ -274,7 +246,7 @@ const EnquiryForm = () => {
               required
               className={selectClass}
             >
-              <option value="">Select a course</option>
+              <option value="">Select a program</option>
               <option value="Online MBA">Online MBA</option>
               <option value="Executive MBA">Executive MBA</option>
               <option value="Online BBA">Online BBA</option>
@@ -296,49 +268,16 @@ const EnquiryForm = () => {
           </div>
 
           <div className="sm:col-span-2">
-            <label htmlFor="preferredUniversity" className={labelClass}>
-              Preferred University *
+            <label htmlFor="highestQualification" className={labelClass}>
+              Highest qualification *
             </label>
-
             <input
-              id="preferredUniversity"
+              id="highestQualification"
               type="text"
-              name="preferredUniversity"
-              placeholder="Example: Pune University"
-              value={formData.preferredUniversity}
-              onChange={handleChange}
-              required
-              className={inputClass}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="budget" className={labelClass}>
-              Budget
-            </label>
-            <input
-              id="budget"
-              type="number"
-              name="budget"
-              min="0"
-              step="any"
-              placeholder="Enter your budget (INR)"
-              value={formData.budget}
-              onChange={handleChange}
-              className={inputClass}
-            />
-          </div>
-
-          <div className="sm:col-span-2">
-            <label htmlFor="message" className={labelClass}>
-              Message
-            </label>
-            <textarea
-              id="message"
-              name="message"
-              rows="4"
-              placeholder="Tell us anything else we should know"
-              value={formData.message}
+              name="highestQualification"
+              maxLength={200}
+              placeholder="Enter your highest qualification"
+              value={formData.highestQualification}
               onChange={handleChange}
               className={inputClass}
             />

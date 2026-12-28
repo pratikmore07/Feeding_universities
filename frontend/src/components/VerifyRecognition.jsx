@@ -7,6 +7,10 @@ import {
   getLeadTrackingData,
   trackLeadSubmission,
 } from "../services/analytics";
+import {
+  normalizeIndianMobile,
+  validateContactFields,
+} from "../utils/validation";
 
 const inputClassName =
   "w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10";
@@ -92,11 +96,24 @@ const VerifyRecognition = () => {
     setError("");
     setFieldErrors({});
 
+    const contactValidation = validateContactFields({
+      mobileNumber: formData.mobileNumber,
+      email: formData.email,
+      emailRequired: true,
+    });
+    if (Object.keys(contactValidation.errors).length > 0) {
+      setFieldErrors(contactValidation.errors);
+      setError("Please enter valid contact details.");
+      setLoading(false);
+      return;
+    }
+
     const trackingData = getLeadTrackingData(
       "Recognition Verification Counselling Form",
     );
     const leadData = {
       ...formData,
+      mobileNumber: normalizeIndianMobile(formData.mobileNumber),
       ...trackingData,
       leadCategory: "Counselling Lead",
       sheetTab: "COUNSELLING LEADS",
@@ -362,8 +379,8 @@ const VerifyRecognition = () => {
                         name="mobileNumber"
                         type="tel"
                         autoComplete="tel"
-                        maxLength={20}
-                        pattern="(?:[0-9]|\+|\s|\x2D|\x28|\x29){7,20}"
+                        maxLength={16}
+                        inputMode="tel"
                         required
                         value={formData.mobileNumber}
                         onChange={handleChange}

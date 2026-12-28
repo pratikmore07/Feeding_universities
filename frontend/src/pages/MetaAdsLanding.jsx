@@ -17,6 +17,10 @@ import {
   getLeadTrackingData,
   trackLeadSubmission,
 } from "../services/analytics";
+import {
+  normalizeIndianMobile,
+  validateContactFields,
+} from "../utils/validation";
 import logo from "../assets/images/Logo_FeedingUniversity.png";
 
 const programs = [
@@ -158,13 +162,25 @@ function MetaAdsLeadForm() {
     setError("");
     setFieldErrors({});
 
+    const contactValidation = validateContactFields({
+      mobileNumber: formData.mobileNumber,
+      email: formData.email,
+      emailRequired: true,
+    });
+    if (Object.keys(contactValidation.errors).length > 0) {
+      setFieldErrors(contactValidation.errors);
+      setError("Please enter valid contact details.");
+      setLoading(false);
+      return;
+    }
+
     const trackingData = getLeadTrackingData("Meta Ads Landing Page");
     const utmCampaign = trackingData.utmCampaign || "";
 
     const leadData = {
       // User form data
       name: formData.name,
-      mobileNumber: formData.mobileNumber,
+      mobileNumber: normalizeIndianMobile(formData.mobileNumber),
       email: formData.email,
       city: formData.city,
       state: formData.state,
@@ -183,7 +199,7 @@ function MetaAdsLeadForm() {
 
       // Meta Sheet metadata
       leadCategory: "Meta Ads Lead",
-      sheetTab: "Meta",
+      sheetTab: "META",
       formName: trackingData.formName,
       ctaAction: "Lead Form Submit",
       ctaLabel: "Get free guidance",
@@ -289,8 +305,8 @@ function MetaAdsLeadForm() {
                   value={formData.mobileNumber}
                   onChange={handleChange}
                   required
-                  maxLength={20}
-                  pattern="(?:[0-9]|\+|\s|\x2D|\x28|\x29){7,20}"
+                  maxLength={16}
+                  inputMode="tel"
                   className={inputClassName}
                 />
               </Field>

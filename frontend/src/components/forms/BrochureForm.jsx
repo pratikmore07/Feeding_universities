@@ -7,6 +7,10 @@ import {
   getLeadTrackingData,
   trackLeadSubmission,
 } from "../../services/analytics";
+import {
+  normalizeIndianMobile,
+  validateContactFields,
+} from "../../utils/validation";
 
 const inputClassName =
   "w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-sm text-slate-800 shadow-sm outline-none transition duration-200 placeholder:text-slate-400 hover:border-indigo-300 hover:bg-white focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/15";
@@ -29,6 +33,7 @@ const BrochureForm = ({
   }));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const availableUniversities = universityOptions.some(
     (university) => university.id === selectedUniversity.id,
@@ -100,12 +105,25 @@ const BrochureForm = ({
 
     setLoading(true);
     setError("");
+    setFieldErrors({});
+
+    const contactValidation = validateContactFields({
+      mobileNumber: formData.phone,
+      email: formData.email,
+      emailRequired: true,
+    });
+    if (Object.keys(contactValidation.errors).length > 0) {
+      setFieldErrors(contactValidation.errors);
+      setError("Please enter valid contact details.");
+      setLoading(false);
+      return;
+    }
 
     const trackingData = getLeadTrackingData("Brochure Download Form");
 
     const brochurePayload = {
       name: formData.name,
-      mobileNumber: formData.phone,
+      mobileNumber: normalizeIndianMobile(formData.phone),
       email: formData.email,
       universityPreference: chosenUniversity.name,
       courseInterestedIn: chosenBrochure.course,
@@ -113,7 +131,7 @@ const BrochureForm = ({
       message: formData.message,
 
       leadCategory: "Brochure Download",
-      sheetTab: "Brochure Leads",
+      sheetTab: "BROCHURE LEADS",
       formName: "Brochure Download Form",
       brochureName: chosenBrochure.url.split("/").pop(),
       brochureLink: chosenBrochure.url,
@@ -235,8 +253,13 @@ const BrochureForm = ({
                 value={formData.phone}
                 onChange={handleChange}
                 required
+                maxLength={16}
+                inputMode="tel"
                 className={inputClassName}
               />
+              {fieldErrors.mobileNumber && (
+                <p className="mt-1 text-xs text-rose-700">{fieldErrors.mobileNumber}</p>
+              )}
             </div>
 
             <div>
@@ -251,8 +274,12 @@ const BrochureForm = ({
                 value={formData.email}
                 onChange={handleChange}
                 required
+                maxLength={254}
                 className={inputClassName}
               />
+              {fieldErrors.email && (
+                <p className="mt-1 text-xs text-rose-700">{fieldErrors.email}</p>
+              )}
             </div>
 
             <div>

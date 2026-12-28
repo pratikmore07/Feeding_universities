@@ -138,7 +138,7 @@ async function appendMetaLeadToGoogleSheet(lead) {
 
   const response = await sheets.spreadsheets.values.append({
     spreadsheetId: config.google.sheetId,
-    range: "Meta!A:AM",
+    range: "'META'!A:AM",
     valueInputOption: "USER_ENTERED",
     insertDataOption: "INSERT_ROWS",
     requestBody: {

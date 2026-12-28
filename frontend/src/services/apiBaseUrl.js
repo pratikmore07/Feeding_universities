@@ -1,5 +1,6 @@
 const configuredBaseUrl =
-  import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL;
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.PROD ? import.meta.env.VITE_API_URL : "");
 
 const isLocalApiUrl =
   configuredBaseUrl && /^https?:\/\/(localhost|127(?:\.\d{1,3}){3})(?::|\/|$)/i.test(

@@ -6,11 +6,11 @@ function clean(value) {
   return String(value).trim();
 }
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const {
   getTrackingFields,
   validateTrackingFields,
 } = require("./tracking");
+const { validateContactFields } = require("./contactValidation");
 
 function validateMetaLead(req, res, next) {
   const body = req.body || {};
@@ -32,7 +32,7 @@ function validateMetaLead(req, res, next) {
     message: clean(body.message),
 
     leadCategory: "Meta Ads Lead",
-    sheetTab: "Meta",
+    sheetTab: "META",
     formName: clean(body.formName) || "Meta Ads Landing Page Form",
     ctaAction: clean(body.ctaAction) || "Form Submit",
     ctaLabel: clean(body.ctaLabel) || "Get Free Counselling",
@@ -48,17 +48,7 @@ function validateMetaLead(req, res, next) {
     errors.name = "Full name is required";
   }
 
-  if (!lead.mobileNumber) {
-    errors.mobileNumber = "Mobile number is required";
-  } else if (!/^[0-9+\-\s()]{7,20}$/.test(lead.mobileNumber)) {
-    errors.mobileNumber = "Enter a valid mobile number";
-  }
-
-  if (!lead.email) {
-    errors.email = "Email address is required";
-  } else if (!emailPattern.test(lead.email)) {
-    errors.email = "Enter a valid email address";
-  }
+  validateContactFields(lead, errors, { emailRequired: true });
 
   if (!lead.courseInterestedIn) {
     errors.courseInterestedIn = "Interested program is required";

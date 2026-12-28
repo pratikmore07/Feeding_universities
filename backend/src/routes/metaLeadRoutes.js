@@ -5,9 +5,12 @@ const {
 const {
   validateMetaLead,
 } = require("../middleware/metaLeadValidation");
+const {
+  preventDuplicateLead,
+} = require("../middleware/preventDuplicateLead");
 
 const router = express.Router();
 
-router.post("/", validateMetaLead, createMetaLead);
+router.post("/", validateMetaLead, preventDuplicateLead, createMetaLead);
 
 module.exports = router;

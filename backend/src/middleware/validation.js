@@ -1,8 +1,8 @@
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const {
   getTrackingFields,
   validateTrackingFields,
 } = require("./tracking");
+const { validateContactFields } = require("./contactValidation");
 
 function clean(value) {
   if (value === undefined || value === null) {
@@ -23,6 +23,7 @@ function validateLead(req, res, next) {
     city: clean(body.city),
     state: clean(body.state),
     interestedProgram: clean(body.interestedProgram),
+    highestQualification: clean(body.highestQualification),
     preferredUniversity: clean(body.preferredUniversity),
     budget: clean(body.budget),
     message: clean(body.message),
@@ -37,51 +38,19 @@ function validateLead(req, res, next) {
     errors.name = "Name is required";
   }
 
-  if (!lead.mobileNumber) {
-    errors.mobileNumber = "Mobile number is required";
-  } else if (!/^[0-9+\-\s()]{7,20}$/.test(lead.mobileNumber)) {
-    errors.mobileNumber = "Enter a valid mobile number";
-  }
-
-  if (!lead.email) {
-    errors.email = "Email is required";
-  } else if (!emailPattern.test(lead.email)) {
-    errors.email = "Enter a valid email address";
-  }
-
-  if (!lead.city) {
-    errors.city = "City is required";
-  }
-
-  if (!lead.state) {
-    errors.state = "State is required";
-  }
+  validateContactFields(lead, errors, { emailRequired: true });
 
   if (!lead.interestedProgram) {
     errors.interestedProgram = "Interested program is required";
   }
 
-  if (!lead.preferredUniversity) {
-    errors.preferredUniversity = "Preferred university is required";
-  }
-
-  if (
-    lead.budget &&
-    (!Number.isFinite(Number(lead.budget)) || Number(lead.budget) < 0)
-  ) {
-    errors.budget = "Budget must be a non-negative number";
-  }
 
   const maxLengths = {
     name: 200,
     mobileNumber: 20,
     email: 254,
-    city: 100,
-    state: 100,
     interestedProgram: 200,
-    preferredUniversity: 200,
-    budget: 50,
-    message: 3000,
+    highestQualification: 200,
     formName: 200,
     ctaAction: 200,
     ctaLabel: 200,
